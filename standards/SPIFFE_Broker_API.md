@@ -37,9 +37,9 @@ Brokers are trusted infrastructure components that can act on-behalf-of workload
 6\. [JWT-SVID Profile](#6-jwt-svid-profile)  
 6.1. [Profile Definition](#61-profile-definition)  
 6.2. [Profile RPCs](#62-profile-rpcs)  
-7\. [WIT-SVID Profile](#7-wit-svid-profile)
-7.1. [Profile Definition](#71-profile-definition)
-7.2. [Profile RPCs](#72-profile-rpcs)
+7\. [WIT-SVID Profile](#7-wit-svid-profile)  
+7.1. [Profile Definition](#71-profile-definition)  
+7.2. [Profile RPCs](#72-profile-rpcs)  
 Appendix A. [Sample Implementation State Machines](#appendix-a-sample-implementation-state-machines)  
 
 ## 1. Introduction
@@ -666,7 +666,7 @@ The `SubscribeToWITBundlesRequest` request message contains a mandatory workload
 
 The `SubscribeToWITBundlesResponse` response message consists of a mandatory `bundles` field, which MUST contain at least the WIT bundle for the trust domain in which the server resides.
 
-Bundles are encoded in JWK Set format as defined by [RFC 7517](https://tools.ietf.org/html/rfc7517). Each JWK within the JWK Set MUST specify the `kid` member with a unique identifier for the issuing key pair. The server MUST NOT include keys with other uses in the returned WIT bundles.
+Bundles are encoded in JWK Set format as defined by [RFC 7517](https://tools.ietf.org/html/rfc7517). Each JWK within the JWK Set MUST specify the `kid` member with a unique identifier for the issuing key pair.
 
 If the referenced workload does not exist or is not entitled to receive any WIT bundles, then the server MUST respond with an appropriate gRPC status code as specified in [Section 4.8](#48-workload-references-and-svid-entitlements). Under such a case, the Broker MAY attempt to reconnect with another call to the `SubscribeToWITBundles` RPC after a backoff.
 
