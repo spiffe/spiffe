@@ -33,13 +33,19 @@ Brokers are trusted infrastructure components that can act on-behalf-of workload
 5\. [X.509-SVID Profile](#5-x509-svid-profile)  
 5.1. [Profile Definition](#51-profile-definition)  
 5.2. [Profile RPCs](#52-profile-rpcs)  
+5.2.1. [SubscribeToX509SVID](#521-subscribetox509svid)  
+5.2.2. [SubscribeToX509Bundles](#522-subscribetox509bundles)  
 5.3. [Default Identity](#53-default-identity)  
 6\. [JWT-SVID Profile](#6-jwt-svid-profile)  
 6.1. [Profile Definition](#61-profile-definition)  
 6.2. [Profile RPCs](#62-profile-rpcs)  
+6.2.1. [FetchJWTSVID](#621-fetchjwtsvid)  
+6.2.2. [SubscribeToJWTBundles](#622-subscribetojwtbundles)  
 7\. [WIT-SVID Profile](#7-wit-svid-profile)  
 7.1. [Profile Definition](#71-profile-definition)  
 7.2. [Profile RPCs](#72-profile-rpcs)  
+7.2.1. [SubscribeToWITSVID](#721-subscribetowitsvid)  
+7.2.2. [SubscribeToWITBundles](#722-subscribetowitbundles)  
 Appendix A. [Sample Implementation State Machines](#appendix-a-sample-implementation-state-machines)  
 
 ## 1. Introduction
@@ -83,7 +89,7 @@ References MUST satisfy the following requirements:
 * Scope: Local references MUST NOT be used across network boundaries or different nodes; object references MUST NOT be used across control planes (e.g., across Kubernetes clusters)
 * Dereferenceability: The server MUST be able to verify that the referenced entity exists and is accessible for identity operations
 
-### 3.1.1 Reference Resolution
+#### 3.1.1 Reference Resolution
 
 Each request message in the SPIFFE Broker API carries exactly one workload reference. Clients MUST provide a reference; servers MUST reject requests that lack one or whose reference type is not understood by the server.
 
@@ -91,13 +97,13 @@ References MUST be resolved on the server and the server MUST verify the existen
 
 Servers MUST NOT trust reference data provided by the client without independent verification. For example, when a client provides a PID reference, the server SHOULD independently verify the process exists and collect workload identity attributes through secure channels (e.g., /proc filesystem, container runtime APIs) rather than accepting client-provided attributes at face value.
 
-### 3.1.2 Reference scope
+#### 3.1.2 Reference scope
 
 Some references — such as the process ID — are only meaningful and discoverable on the local node. Clients MUST ensure that local references are not sent to remote Broker API servers, and deployments MUST ensure servers do not receive requests originating from outside the node they run on. This mitigates situations where a Broker requests credentials with a process ID from a different node, where that process ID is used by a different workload.
 
 Similar applies to the `KubernetesObjectReference`. It is only valid within the Kubernetes Control Plane that owns the referenced object and the Broker API can only be used for references within a single Control Plane.
 
-### 3.1.3 Builtin Reference Types
+#### 3.1.3 Builtin Reference Types
 
 The specification currently defines two builtin workload reference types.
 
@@ -208,7 +214,7 @@ WorkloadReference {
 }
 ```
 
-### 3.1.4 Extensibility
+#### 3.1.4 Extensibility
 
 The SPIFFE Broker API is designed to support additional reference types without modification to the protocol definition. The `WorkloadReference.reference` field uses `google.protobuf.Any`, allowing any message type to be packed and used as a reference.
 
@@ -426,7 +432,7 @@ As mentioned in [Stream Responses](#44-stream-responses), each `SubscribeToX509B
 
 ### 5.3 Default Identity
 
-Servers and clients of Broker API are expected to follow the behavior as defined in section 5.3 of the [SPIFFE Workload API](./SPIFFE_Workload_API.md#53-default-identity) when multiple identities are returned.
+Servers and clients of Broker API are expected to follow the behavior as defined in section 8 of the [SPIFFE Workload API](./SPIFFE_Workload_API.md#8-default-identity) when multiple identities are returned.
 
 The Broker is expected to use the default identity in situations where it cannot determine the expected usage and is not able to deliver multiple identities to the workload. When it is able to deliver multiple identities to workloads it MUST identify these identities with their corresponding `hint` as delivered by the SPIFFE Broker API and clients MUST be able to use these identifiers to identify identities.
 

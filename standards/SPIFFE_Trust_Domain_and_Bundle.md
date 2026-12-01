@@ -29,7 +29,10 @@ This document describes the semantics of SPIFFE trust domains, how they are repr
 6\. [Security Considerations](#6-security-considerations)  
 6.1. [SPIFFE Bundle Refresh Hint](#61-spiffe-bundle-refresh-hint)  
 6.2. [Reusing Cryptographic Keys Across Trust Domains](#62-reusing-cryptographic-keys-across-trust-domains)  
+6.3. [JSON Key Duplication](#63-json-key-duplication)  
 Appendix A. [SPIFFE Bundle Example](#appendix-a-spiffe-bundle-example)  
+Appendix B. [SPIFFE Bundle Map Example](#appendix-b-spiffe-bundle-map-example)  
+Appendix B.1. [Server/Client Behavior](#appendix-b1-serverclient-behavior)  
 
 ## 1. Introduction
 SPIFFE trust domains represent the basis by which a SPIFFE ID is qualified, indicating the realm or authority under which any given SPIFFE ID has been issued. They are backed by an issuing authority, which is tasked with managing the issuance of SPIFFE identities within its respective trust domain. While the name of a trust domain consists of a simple human-readable string, it is also necessary to express the cryptographic keys in use by the trust domain's issuing authority, enabling others to validate the identities it issues. These keys are expressed as a "SPIFFE bundle", which goes hand in hand with the trust domain that it represents.
@@ -258,15 +261,12 @@ The following is a sample SPIFFE Bundle Map:
 ### Appendix B.1. Server/Client Behavior
 SPIFFE Bundle Maps are designed to be loaded and ingested atomically. The entirety of its contents should be loaded by the consumer, and should be considered “state of the world” at this time. If measurement of propagation delay, confirmation of liveness etc, is required, consumers should use the “spiffe_sequence” of the relevant bundles as many failure modes can cause liveness divergence across the bundles represented in the map.
 
-[1]: https://github.com/spiffe/spiffe/blob/master/standards/SPIFFE-ID.md#2-spiffe-identity
-[2]: https://github.com/spiffe/spiffe/blob/master/standards/SPIFFE-ID.md#3-spiffe-verifiable-identity-document
-[3]: https://github.com/spiffe/spiffe/blob/master/standards/SPIFFE_Workload_API.md
+[1]: https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE-ID.md#2-spiffe-identity
+[2]: https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE-ID.md#3-spiffe-verifiable-identity-document
+[3]: https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Workload_API.md
 [4]: https://tools.ietf.org/html/rfc7517
 [5]: https://tools.ietf.org/html/rfc7517#section-5
 [6]: https://tools.ietf.org/html/rfc7517#section-4.1
-[7]: https://openid.net/connect/
-[8]: https://github.com/spiffe/spiffe/blob/master/standards/X509-SVID.md
-[9]: https://tools.ietf.org/html/rfc8555
 [10]: https://tools.ietf.org/html/rfc7517#section-4.7
 [11]: https://tools.ietf.org/html/rfc7518#section-6
 [12]: https://tools.ietf.org/html/rfc8259
