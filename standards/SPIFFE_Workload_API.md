@@ -28,11 +28,12 @@ Portable and interoperable cryptographic identity for networked workloads is per
 6\. [JWT-SVID Profile](#6-jwt-svid-profile)  
 6.1. [Profile Definition](#61-profile-definition)  
 6.2. [Profile RPCs](#62-profile-rpcs)  
-6.3. [JWT-SVID Validation](#63-jwt-svid-validation)
+6.3. [JWT-SVID Validation](#63-jwt-svid-validation)  
 7\. [WIT-SVID Profile](#7-wit-svid-profile)  
 7.1. [Profile Definition](#71-profile-definition)  
-7.2. [Profile RPCs](#72-profile-rpcs)
-8\.[Default Identity](#8-default-identity)
+7.2. [Profile RPCs](#72-profile-rpcs)  
+8\. [Default Identity](#8-default-identity)  
+Appendix A. [Sample Implementation State Machines](#appendix-a-sample-implementation-state-machines)  
 
 ## 1. Introduction
 

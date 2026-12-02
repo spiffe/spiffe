@@ -15,7 +15,7 @@
 This document defines stability levels for SPIFFE *specifications* and the
 process for moving a specification between them.
 
-This is distinct from [MATURITY.md](/MATURITY.md), which describes the maturity
+This is distinct from [MATURITY.md](../MATURITY.md), which describes the maturity
 of SPIFFE *software projects* (e.g. SPIRE). This document (STABILITY.md) is
 only concerned with the stability of specifications.
 

@@ -256,7 +256,7 @@ verification, including by treating the entire SPIFFE credential folder as a
 root certificate store.  Doing this allows for workloads in one trust domain to
 impersonate workloads in another trust domain.
 
-## Appendix A: Filesystem Delivery Versus the Workload API
+## Appendix A. Filesystem Delivery Versus the Workload API
 
 There are currently two standards for SPIFFE-conforming applications to retrieve
 credentials and trust bundles: the Workload API, and Filesystem Delivery.  These
@@ -277,7 +277,7 @@ Filesystem Delivery.  This specification does not define how an application
 selects between them; that selection is part of the same out-of-band
 configuration that supplies the credential folder path.
 
-## Appendix B: Reference Example - Filesystem Delivery on Kubernetes
+## Appendix B. Reference Example - Filesystem Delivery on Kubernetes
 
 This appendix is a non-normative example.  It adds no requirements to this
 specification, and a conforming implementation may arrange these primitives
