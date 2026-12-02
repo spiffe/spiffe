@@ -8,34 +8,34 @@ This document specifies an identity document standard for the internet community
 
 ## Table of Contents
 
-- [1. Introduction](#1-introduction)
-- [2. JOSE Header](#2-jose-header)
-  - [2.1. Key ID - `kid`](#21-key-id---kid)
-  - [2.2. Type - `typ`](#22-type---typ)
-  - [2.3. Algorithm - `alg`](#23-algorithm---alg)
-  - [2.4. Additional Header Parameters](#24-additional-header-parameters)
-- [3. Claims](#3-claims)
-  - [3.1. Subject - `sub`](#31-subject---sub)
-  - [3.2. Confirmation - `cnf`](#32-confirmation---cnf)
-  - [3.3. JWT ID - `jti`](#33-jwt-id---jti)
-  - [3.4. Expiry - `exp`](#34-expiry---exp)
-  - [3.5. Not Before - `nbf`](#35-not-before---nbf)
-  - [3.6. Issued At - `iat`](#36-issued-at---iat)
-  - [3.7. Issuer - `iss`](#37-issuer---iss)
-  - [3.8. Additional Claims](#38-additional-claims)
-- [4. Token Issuance and Validation](#4-token-issuance-and-validation)
-- [5. Token Presentation](#5-token-presentation)
-- [6. Representation in the SPIFFE Bundle](#6-representation-in-the-spiffe-bundle)
-  - [6.1 Publishing SPIFFE Bundle Elements](#61-publishing-spiffe-bundle-elements)
-  - [6.2 Consuming SPIFFE Bundle Elements](#62-consuming-spiffe-bundle-elements)
-- [7. Security Considerations](#7-security-considerations)
-  - [7.1 Mandatory Proof of Possession](#71-mandatory-proof-of-possession)
-  - [7.2 Proof of Possession and Mitigation of Tampering and Replay](#72-proof-of-possession-and-mitigation-of-tampering-and-replay)
-  - [7.3 Transport Security](#73-transport-security)
-- [Appendix A. Example WIT-SVID](#appendix-a-example-wit-svid)
-- [Appendix B. Comparing WIMSE WIT with SPIFFE WIT-SVID](#appendix-b-comparing-wimse-wit-with-spiffe-wit-svid)
-- [Appendix C. Comparing the JWT-SVID and WIT-SVID](#appendix-c-comparing-the-jwt-svid-and-wit-svid)
-- [Appendix D. Comparing the X509-SVID and WIT-SVID](#appendix-d-comparing-the-x509-svid-and-wit-svid)
+1\. [Introduction](#1-introduction)  
+2\. [JOSE Header](#2-jose-header)  
+2.1. [Key ID - `kid`](#21-key-id---kid)  
+2.2. [Type - `typ`](#22-type---typ)  
+2.3. [Algorithm - `alg`](#23-algorithm---alg)  
+2.4. [Additional Header Parameters](#24-additional-header-parameters)  
+3\. [Claims](#3-claims)  
+3.1. [Subject - `sub`](#31-subject---sub)  
+3.2. [Confirmation - `cnf`](#32-confirmation---cnf)  
+3.3. [JWT ID - `jti`](#33-jwt-id---jti)  
+3.4. [Expiry - `exp`](#34-expiry---exp)  
+3.5. [Not Before - `nbf`](#35-not-before---nbf)  
+3.6. [Issued At - `iat`](#36-issued-at---iat)  
+3.7. [Issuer - `iss`](#37-issuer---iss)  
+3.8. [Additional Claims](#38-additional-claims)  
+4\. [Token Issuance and Validation](#4-token-issuance-and-validation)  
+5\. [Token Presentation](#5-token-presentation)  
+6\. [Representation in the SPIFFE Bundle](#6-representation-in-the-spiffe-bundle)  
+6.1. [Publishing SPIFFE Bundle Elements](#61-publishing-spiffe-bundle-elements)  
+6.2. [Consuming SPIFFE Bundle Elements](#62-consuming-spiffe-bundle-elements)  
+7\. [Security Considerations](#7-security-considerations)  
+7.1. [Mandatory Proof of Possession](#71-mandatory-proof-of-possession)  
+7.2. [Proof of Possession and Mitigation of Tampering and Replay](#72-proof-of-possession-and-mitigation-of-tampering-and-replay)  
+7.3. [Transport Security](#73-transport-security)  
+Appendix A. [Example WIT-SVID](#appendix-a-example-wit-svid)  
+Appendix B. [Comparing WIMSE WIT with SPIFFE WIT-SVID](#appendix-b-comparing-wimse-wit-with-spiffe-wit-svid)  
+Appendix C. [Comparing the JWT-SVID and WIT-SVID](#appendix-c-comparing-the-jwt-svid-and-wit-svid)  
+Appendix D. [Comparing the X509-SVID and WIT-SVID](#appendix-d-comparing-the-x509-svid-and-wit-svid)  
 
 ## 1. Introduction
 
@@ -47,7 +47,7 @@ As the WIT-SVID is a sub-profiling of the WIMSE WIT, all WIT-SVIDs are WIMSE WIT
 
 WIT-SVIDs are [JSON Web Tokens (JWT)][6] encoded using [JSON Web Signature (JWS)][2] compact serialization.
 
-### 2. JOSE Header
+## 2. JOSE Header
 
 This section describes the JOSE header parameters that are defined for the WIT-SVID.
 
@@ -100,7 +100,7 @@ Implementations SHOULD NOT provide additional header parameters not specified by
 
 Validators SHOULD ignore unknown header parameters except where those header parameters are specified by the `crit` header parameter as per the [JSON Web Signature][2] document.
 
-### 3. Claims
+## 3. Claims
 
 This section describes the claims that are defined for the WIT-SVID.
 
@@ -238,7 +238,7 @@ Implementors MAY choose to use an alternative protocol for the presentation of t
 
 This section describes how the WIT-SVID signing keys are published to and consumed from a SPIFFE bundle. Please see the [SPIFFE Trust Domain and Bundle](SPIFFE_Trust_Domain_and_Bundle.md) specification for more information about SPIFFE bundles.
 
-### 6.1 Publishing SPIFFE Bundle Elements
+### 6.1. Publishing SPIFFE Bundle Elements
 
 WIT-SVID signing keys for a given trust domain are represented in the SPIFFE bundle as [RFC 7517][3]-compliant JWK entries, one entry per signing key.
 
@@ -246,13 +246,13 @@ The `use` parameter of the JWK entry MUST be set to `wit-svid`.
 
 The `kid` parameter of each JWK entry must be set. The value of the `kid` parameter MUST be unique within the scope of the SPIFFE bundle. No other JWK, whether for JWT-SVID or WIT-SVID, may have the same value.
 
-### 6.2 Consuming SPIFFE Bundle Elements
+### 6.2. Consuming SPIFFE Bundle Elements
 
 SPIFFE bundles may contain JWK entries for many different SVID types. Implementations MUST extract the WIT-SVID specification keys before using them for validation purposes. Entries representing WIT-SVID signing keys can be identified by the value of their `use` parameter, which MUST be `wit-svid`. If there are no entries with the `wit-svid` use parameter, then the trust domain that the bundle represents does not support WIT-SVID.
 
 ## 7. Security Considerations
 
-### 7.1 Mandatory Proof of Possession
+### 7.1. Mandatory Proof of Possession
 
 The WIT-SVID MUST NOT be used as a bearer token and MUST be presented with a proof of possession of the key-pair within the `cnf` claim.
 
@@ -260,7 +260,7 @@ Similarly, the WIT-SVID MUST NOT be accepted without appropriate proof of posses
 
 Implementors should take care to ensure that the WIT-SVID will not be accepted by validators that may be expecting a JWT-SVID or JWT (e.g. OIDC Workload Identity Federation). For this reason, the WIT-SVID MUST NOT be presented within the HTTP `Authorization` header.
 
-### 7.2 Proof of Possession and Mitigation of Tampering and Replay
+### 7.2. Proof of Possession and Mitigation of Tampering and Replay
 
 When choosing a proof of possession mechanism, consider how the characteristics of the mechanism will mitigate the impact of an attacker intercepting the WIT-SVID, proof of possession and potentially the request itself. There are broadly two scenarios to consider:
 
@@ -277,7 +277,7 @@ Additionally, the lifespan of a Proof of Possession MUST be limited and SHOULD b
 
 Recipients MAY choose to prevent replay by only permitting a distinct proof of possession to be used at most once. This may be implemented by recording some unique identifier of the proof of possession (e.g. in the case of the WIMSE WPT, its `jti` claim). This requires a degree of coordination between the sender and the recipient as the sender must be aware that it can only use a proof of possession once. This also introduces complexity for the recipient as they must maintain a cache of previously seen PoPs until they have expired.
 
-### 7.3 Transport Security
+### 7.3. Transport Security
 
 The WIT-SVID and corresponding proof of possession MUST be transmitted over a secure channel (e.g. server authenticated TLS).
 

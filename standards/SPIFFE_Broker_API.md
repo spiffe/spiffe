@@ -33,22 +33,32 @@ Brokers are trusted infrastructure components that can act on-behalf-of workload
 5\. [X.509-SVID Profile](#5-x509-svid-profile)  
 5.1. [Profile Definition](#51-profile-definition)  
 5.2. [Profile RPCs](#52-profile-rpcs)  
+5.2.1. [SubscribeToX509SVID](#521-subscribetox509svid)  
+5.2.2. [SubscribeToX509Bundles](#522-subscribetox509bundles)  
 5.3. [Default Identity](#53-default-identity)  
 6\. [JWT-SVID Profile](#6-jwt-svid-profile)  
 6.1. [Profile Definition](#61-profile-definition)  
 6.2. [Profile RPCs](#62-profile-rpcs)  
+6.2.1. [FetchJWTSVID](#621-fetchjwtsvid)  
+6.2.2. [SubscribeToJWTBundles](#622-subscribetojwtbundles)  
+7\. [WIT-SVID Profile](#7-wit-svid-profile)  
+7.1. [Profile Definition](#71-profile-definition)  
+7.2. [Profile RPCs](#72-profile-rpcs)  
+7.2.1. [SubscribeToWITSVID](#721-subscribetowitsvid)  
+7.2.2. [SubscribeToWITBundles](#722-subscribetowitbundles)  
 Appendix A. [Sample Implementation State Machines](#appendix-a-sample-implementation-state-machines)  
 
 ## 1. Introduction
 
 The SPIFFE Broker API enables Brokers to retrieve SVIDs and bundles for workloads they represent. It is served by the [SPIFFE Broker Endpoint](SPIFFE_Broker_Endpoint.md), and comprises a number of services, or *profiles*.
 
-Currently, there are two profiles:
+Currently, there are three profiles:
 
 - [X.509-SVID Profile](#5-x509-svid-profile)
 - [JWT-SVID Profile](#6-jwt-svid-profile)
+- [WIT-SVID Profile](#7-wit-svid-profile)
 
-Both profiles are mandatory and MUST be supported by SPIFFE implementations. However, operators MAY administratively disable a specific profile in their deployment.
+The X.509-SVID and JWT-SVID profiles are mandatory and MUST be supported by SPIFFE implementations. The WIT-SVID Profile is optional and MAY be supported by SPIFFE implementations. Operators MAY administratively disable a specific profile in their deployment.
 
 Future versions of this specification may introduce additional profiles or make one or more profiles optional.
 
@@ -79,7 +89,7 @@ References MUST satisfy the following requirements:
 * Scope: Local references MUST NOT be used across network boundaries or different nodes; object references MUST NOT be used across control planes (e.g., across Kubernetes clusters)
 * Dereferenceability: The server MUST be able to verify that the referenced entity exists and is accessible for identity operations
 
-### 3.1.1 Reference Resolution
+#### 3.1.1 Reference Resolution
 
 Each request message in the SPIFFE Broker API carries exactly one workload reference. Clients MUST provide a reference; servers MUST reject requests that lack one or whose reference type is not understood by the server.
 
@@ -87,13 +97,13 @@ References MUST be resolved on the server and the server MUST verify the existen
 
 Servers MUST NOT trust reference data provided by the client without independent verification. For example, when a client provides a PID reference, the server SHOULD independently verify the process exists and collect workload identity attributes through secure channels (e.g., /proc filesystem, container runtime APIs) rather than accepting client-provided attributes at face value.
 
-### 3.1.2 Reference scope
+#### 3.1.2 Reference scope
 
 Some references — such as the process ID — are only meaningful and discoverable on the local node. Clients MUST ensure that local references are not sent to remote Broker API servers, and deployments MUST ensure servers do not receive requests originating from outside the node they run on. This mitigates situations where a Broker requests credentials with a process ID from a different node, where that process ID is used by a different workload.
 
 Similar applies to the `KubernetesObjectReference`. It is only valid within the Kubernetes Control Plane that owns the referenced object and the Broker API can only be used for references within a single Control Plane.
 
-### 3.1.3 Builtin Reference Types
+#### 3.1.3 Builtin Reference Types
 
 The specification currently defines two builtin workload reference types.
 
@@ -204,7 +214,7 @@ WorkloadReference {
 }
 ```
 
-### 3.1.4 Extensibility
+#### 3.1.4 Extensibility
 
 The SPIFFE Broker API is designed to support additional reference types without modification to the protocol definition. The `WorkloadReference.reference` field uses `google.protobuf.Any`, allowing any message type to be packed and used as a reference.
 
@@ -422,7 +432,7 @@ As mentioned in [Stream Responses](#44-stream-responses), each `SubscribeToX509B
 
 ### 5.3 Default Identity
 
-Servers and clients of Broker API are expected to follow the behavior as defined in section 5.3 of the [SPIFFE Workload API](./SPIFFE_Workload_API.md#53-default-identity) when multiple identities are returned.
+Servers and clients of Broker API are expected to follow the behavior as defined in section 8 of the [SPIFFE Workload API](./SPIFFE_Workload_API.md#8-default-identity) when multiple identities are returned.
 
 The Broker is expected to use the default identity in situations where it cannot determine the expected usage and is not able to deliver multiple identities to the workload. When it is able to deliver multiple identities to workloads it MUST identify these identities with their corresponding `hint` as delivered by the SPIFFE Broker API and clients MUST be able to use these identifiers to identify identities.
 
@@ -544,6 +554,129 @@ The returned bundles are encoded as a standard JWK Set as defined by [RFC 7517](
 If the referenced workload does not exist or is not entitled to receive any JWT bundles, then the server MUST respond with an appropriate gRPC status code as specified in [Section 4.8](#48-workload-references-and-svid-entitlements). Under such a case, the Broker MAY attempt to reconnect with another call to the `SubscribeToJWTBundles` RPC after a backoff.
 
 As mentioned in [Stream Responses](#44-stream-responses), each `SubscribeToJWTBundlesResponse` response contains the complete set of authorized JWT bundles of the workload at that point in time. As such, if the server redacts bundles from a subsequent response that was in context of the referenced workload the Broker SHOULD cease using the redacted bundles. This includes situations where the server returns a `PermissionDenied`, in which case the Broker is expected to drop all previously received bundles **for the referenced workload only**; bundles held on behalf of other workloads MUST NOT be affected (see [Section 4.2 Remote procedure scope](#42-remote-procedure-scope)).
+
+## 7. WIT-SVID Profile
+
+The WIT-SVID Profile of the SPIFFE Broker API provides a set of gRPC methods which can be used by a Broker to retrieve [WIT-SVIDs](WIT-SVID.md) and their related trust bundles on behalf of workloads. This profile outlines the signature of these methods, as well as related client and server behavior.
+
+Unlike the X.509-SVID and JWT-SVID profiles, implementation of the WIT-SVID Profile is optional. Where a server does not support the WIT-SVID Profile, calls to all RPCs defined by the WIT-SVID Profile MUST return the "Unimplemented" gRPC status code. If the Broker receives an "Unimplemented" status code calling a WIT-SVID Profile RPC, it SHOULD NOT attempt to reconnect to the server using the WIT-SVID Profile.
+
+### 7.1 Profile Definition
+
+The WIT-SVID Profile RPCs and associated messages are defined below. For the complete Broker API service definition, see [brokerapi.proto](brokerapi.proto).
+
+```protobuf
+service API {
+    /////////////////////////////////////////////////////////////////////////
+    // WIT-SVID Profile
+    /////////////////////////////////////////////////////////////////////////
+
+    // Fetch WIT-SVIDs for all SPIFFE identities the referenced workload is
+    // entitled to. If an optional SPIFFE ID is requested, only the WIT-SVID
+    // for that SPIFFE ID is returned. As this information changes, subsequent
+    // messages will be streamed from the server.
+    //
+    // Must return Unimplemented where the Broker API endpoint does not support
+    // the WIT-SVID profile.
+    rpc SubscribeToWITSVID(SubscribeToWITSVIDRequest) returns (stream SubscribeToWITSVIDResponse);
+
+    // Fetch the WIT bundles of the referenced workload, formatted as JWKS
+    // documents, keyed by the SPIFFE ID of the trust domain. As this
+    // information changes, subsequent messages will be streamed from the server.
+    //
+    // Must return Unimplemented where the Broker API endpoint does not support
+    // the WIT-SVID profile.
+    rpc SubscribeToWITBundles(SubscribeToWITBundlesRequest) returns (stream SubscribeToWITBundlesResponse);
+
+    // ... RPCs for other profiles ...
+}
+
+// The WorkloadReference message represents a single reference to a workload.
+message WorkloadReference {
+    // Required. The reference to the workload.
+    google.protobuf.Any reference = 1;
+}
+
+// The SubscribeToWITSVIDRequest message conveys parameters for requesting WIT-SVIDs.
+message SubscribeToWITSVIDRequest {
+    // Required. The reference identifying the workload.
+    WorkloadReference reference = 1;
+
+    // Optional. The requested SPIFFE ID for the WIT-SVID. If unset, all
+    // WIT-SVIDs to which the workload is entitled are requested.
+    string spiffe_id = 2;
+}
+
+// The SubscribeToWITSVIDResponse message carries WIT-SVIDs.
+message SubscribeToWITSVIDResponse {
+    // Required. A list of WITSVID messages, each of which includes a single
+    // WIT-SVID and its private key.
+    repeated WITSVID svids = 1;
+}
+
+// The WITSVID message carries a single WIT-SVID and its private key.
+message WITSVID {
+    // Required. The SPIFFE ID of the WIT-SVID.
+    string spiffe_id = 1;
+
+    // Required. Encoded WIT-SVID using JWS Compact Serialization.
+    string wit_svid = 2;
+
+    // Required. JWK (RFC 7517) encoded private key for the WIT-SVID.
+    string wit_svid_key = 3;
+
+    // Optional. An operator-specified string used to provide guidance on how this
+    // identity should be used by a workload when more than one SVID is returned.
+    // For example, `internal` and `external` to indicate an SVID for internal or
+    // external use, respectively.
+    string hint = 4;
+}
+
+// The SubscribeToWITBundlesRequest message conveys parameters for requesting WIT bundles.
+message SubscribeToWITBundlesRequest {
+    // Required. The reference identifying the workload.
+    WorkloadReference reference = 1;
+}
+
+// The SubscribeToWITBundlesResponse message conveys WIT bundles.
+message SubscribeToWITBundlesResponse {
+    // Required. WIT trust bundles belonging to trust domains that the workload
+    // should trust, keyed by the SPIFFE ID of the trust domain. Bundles are
+    // encoded in JWK Set (RFC 7517) format. Each JWK MUST specify the `kid`
+    // member with a unique identifier for the key.
+    map<string, string> bundles = 1;
+}
+```
+
+### 7.2 Profile RPCs
+
+#### 7.2.1 SubscribeToWITSVID
+
+The `SubscribeToWITSVID` RPC enables Brokers to retrieve WIT-SVIDs and their private keys on behalf of a referenced workload via a streaming response. The returned materials are workload-specific and MUST only be used for operations involving that particular workload. Brokers MUST NOT use these SVIDs for any other workload or purpose.
+
+The `SubscribeToWITSVIDRequest` request message contains a mandatory workload reference. The `spiffe_id` field is optional, and is used to request a WIT-SVID for a specific SPIFFE ID. If unspecified, the server MUST return WIT-SVIDs for all identities authorized for the workload.
+
+The `SubscribeToWITSVIDResponse` response consists of a mandatory `svids` field, which MUST contain one or more `WITSVID` messages (one for each identity granted to the client, on behalf of the workload).
+
+All fields in the `WITSVID` message are mandatory, with the exception of the `hint` field. When the `hint` field is set (i.e. non-empty), SPIFFE Broker API servers MUST ensure its value is unique amongst the set of returned SVIDs in any given `SubscribeToWITSVIDResponse` message. In the event that a client receives more than one `WITSVID` message with the same `hint` value set, then the first message in the list SHOULD be selected.
+
+If the referenced workload does not exist or is not entitled to receive any WIT-SVIDs, then the server MUST respond with an appropriate gRPC status code as specified in [Section 4.8](#48-workload-references-and-svid-entitlements). Under such a case, the Broker MAY attempt to reconnect with another call to the `SubscribeToWITSVID` RPC after a backoff.
+
+As mentioned in [Stream Responses](#44-stream-responses), each `SubscribeToWITSVIDResponse` message returned on the `SubscribeToWITSVID` stream contains the complete set of authorized SVIDs of the workload at that point in time. As such, if the server redacts SVIDs from a subsequent response that was in context of the referenced workload the Broker SHOULD cease using the redacted SVIDs. This includes situations where the server returns a `PermissionDenied`, in which case the Broker is expected to drop all previously received SVIDs **for the referenced workload only**; SVIDs held on behalf of other workloads MUST NOT be affected (see [Section 4.2 Remote procedure scope](#42-remote-procedure-scope)).
+
+#### 7.2.2 SubscribeToWITBundles
+
+The `SubscribeToWITBundles` RPC streams back WIT bundles for the workload to the Broker. These bundles MUST only be used to authenticate WIT-SVIDs and MUST only be used for operations involving the referenced workload. They MUST NOT be used for any other workload.
+
+The `SubscribeToWITBundlesRequest` request message contains a mandatory workload reference.
+
+The `SubscribeToWITBundlesResponse` response message consists of a mandatory `bundles` field, which MUST contain at least the WIT bundle for the trust domain in which the server resides.
+
+Bundles are encoded in JWK Set format as defined by [RFC 7517](https://tools.ietf.org/html/rfc7517). Each JWK within the JWK Set MUST specify the `kid` member with a unique identifier for the issuing key pair.
+
+If the referenced workload does not exist or is not entitled to receive any WIT bundles, then the server MUST respond with an appropriate gRPC status code as specified in [Section 4.8](#48-workload-references-and-svid-entitlements). Under such a case, the Broker MAY attempt to reconnect with another call to the `SubscribeToWITBundles` RPC after a backoff.
+
+As mentioned in [Stream Responses](#44-stream-responses), each `SubscribeToWITBundlesResponse` response contains the complete set of authorized WIT bundles of the workload at that point in time. As such, if the server redacts bundles from a subsequent response that was in context of the referenced workload the Broker SHOULD cease using the redacted bundles. This includes situations where the server returns a `PermissionDenied`, in which case the Broker is expected to drop all previously received bundles **for the referenced workload only**; bundles held on behalf of other workloads MUST NOT be affected (see [Section 4.2 Remote procedure scope](#42-remote-procedure-scope)).
 
 ## Appendix A. Sample Implementation State Machines
 
