@@ -2,40 +2,42 @@
 
 > **Stability: Incubating** - see [STABILITY.md](STABILITY.md).
 
-## Status of this Memo
+## Status of This Memo
 
 This document specifies an identity document standard for the internet community, and requests discussion and suggestions for improvements. Distribution of this document is unlimited.
 
 ## Table of Contents
 
-1\. [Introduction](#1-introduction)  
-2\. [JOSE Header](#2-jose-header)  
-2.1. [Key ID - `kid`](#21-key-id---kid)  
-2.2. [Type - `typ`](#22-type---typ)  
-2.3. [Algorithm - `alg`](#23-algorithm---alg)  
-2.4. [Additional Header Parameters](#24-additional-header-parameters)  
-3\. [Claims](#3-claims)  
-3.1. [Subject - `sub`](#31-subject---sub)  
-3.2. [Confirmation - `cnf`](#32-confirmation---cnf)  
-3.3. [JWT ID - `jti`](#33-jwt-id---jti)  
-3.4. [Expiry - `exp`](#34-expiry---exp)  
-3.5. [Not Before - `nbf`](#35-not-before---nbf)  
-3.6. [Issued At - `iat`](#36-issued-at---iat)  
-3.7. [Issuer - `iss`](#37-issuer---iss)  
-3.8. [Additional Claims](#38-additional-claims)  
-4\. [Token Issuance and Validation](#4-token-issuance-and-validation)  
-5\. [Token Presentation](#5-token-presentation)  
-6\. [Representation in the SPIFFE Bundle](#6-representation-in-the-spiffe-bundle)  
-6.1. [Publishing SPIFFE Bundle Elements](#61-publishing-spiffe-bundle-elements)  
-6.2. [Consuming SPIFFE Bundle Elements](#62-consuming-spiffe-bundle-elements)  
-7\. [Security Considerations](#7-security-considerations)  
-7.1. [Mandatory Proof of Possession](#71-mandatory-proof-of-possession)  
-7.2. [Proof of Possession and Mitigation of Tampering and Replay](#72-proof-of-possession-and-mitigation-of-tampering-and-replay)  
-7.3. [Transport Security](#73-transport-security)  
-Appendix A. [Example WIT-SVID](#appendix-a-example-wit-svid)  
-Appendix B. [Comparing WIMSE WIT with SPIFFE WIT-SVID](#appendix-b-comparing-wimse-wit-with-spiffe-wit-svid)  
-Appendix C. [Comparing the JWT-SVID and WIT-SVID](#appendix-c-comparing-the-jwt-svid-and-wit-svid)  
-Appendix D. [Comparing the X509-SVID and WIT-SVID](#appendix-d-comparing-the-x509-svid-and-wit-svid)  
+<!-- toc -->
+- [1. Introduction](#1-introduction)
+- [2. JOSE Header](#2-jose-header)
+  - [2.1. Key ID - `kid`](#21-key-id---kid)
+  - [2.2. Type - `typ`](#22-type---typ)
+  - [2.3. Algorithm - `alg`](#23-algorithm---alg)
+  - [2.4. Additional Header Parameters](#24-additional-header-parameters)
+- [3. Claims](#3-claims)
+  - [3.1. Subject - `sub`](#31-subject---sub)
+  - [3.2. Confirmation - `cnf`](#32-confirmation---cnf)
+  - [3.3. JWT ID - `jti`](#33-jwt-id---jti)
+  - [3.4. Expiry - `exp`](#34-expiry---exp)
+  - [3.5. Not Before - `nbf`](#35-not-before---nbf)
+  - [3.6. Issued At - `iat`](#36-issued-at---iat)
+  - [3.7. Issuer - `iss`](#37-issuer---iss)
+  - [3.8. Additional Claims](#38-additional-claims)
+- [4. Token Issuance and Validation](#4-token-issuance-and-validation)
+- [5. Token Presentation](#5-token-presentation)
+- [6. Representation in the SPIFFE Bundle](#6-representation-in-the-spiffe-bundle)
+  - [6.1. Publishing SPIFFE Bundle Elements](#61-publishing-spiffe-bundle-elements)
+  - [6.2. Consuming SPIFFE Bundle Elements](#62-consuming-spiffe-bundle-elements)
+- [7. Security Considerations](#7-security-considerations)
+  - [7.1. Mandatory Proof of Possession](#71-mandatory-proof-of-possession)
+  - [7.2. Proof of Possession and Mitigation of Tampering and Replay](#72-proof-of-possession-and-mitigation-of-tampering-and-replay)
+  - [7.3. Transport Security](#73-transport-security)
+- [Appendix A. Example WIT-SVID](#appendix-a-example-wit-svid)
+- [Appendix B. Comparing WIMSE WIT with SPIFFE WIT-SVID](#appendix-b-comparing-wimse-wit-with-spiffe-wit-svid)
+- [Appendix C. Comparing the JWT-SVID and WIT-SVID](#appendix-c-comparing-the-jwt-svid-and-wit-svid)
+- [Appendix D. Comparing the X509-SVID and WIT-SVID](#appendix-d-comparing-the-x509-svid-and-wit-svid)
+<!-- tocstop -->
 
 ## 1. Introduction
 
@@ -375,7 +377,7 @@ This appendix explores the differences between the X509-SVID and WIT-SVID from a
 
 Whilst at first glance the X509-SVID and WIT-SVID may be quite visually distinct, they share a number of common traits:
 
-- Both contain a public key belonging to the workload and when authenticating using the SVID, the workload must demonstrate possession using the corresponding private key. The possession of the X509-SVID or the WIT-SVID alone is not enough to authenticate using it and because of this, they do not need to be treated as "sensitive" values.  The proof of possession of the private key is used with both, albeit implemented at different layers (TLS vs application).
+- Both contain a public key belonging to the workload and when authenticating using the SVID, the workload must demonstrate possession using the corresponding private key. The possession of the X509-SVID or the WIT-SVID alone is not enough to authenticate using it and because of this, they do not need to be treated as "sensitive" values. The proof of possession of the private key is used with both, albeit implemented at different layers (TLS vs application).
 - Both are likely to have lifespans of comparable lengths (e.g. minutes to hours).
 - Both are cryptographically signed by an issuer and a validator uses this signature to ensure that it is a legitimate credential and has not been tampered with.
 

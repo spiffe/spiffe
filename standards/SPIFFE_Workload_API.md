@@ -2,7 +2,7 @@
 
 > **Stability: Stable** - see [STABILITY.md](STABILITY.md).
 
-## Status of this Memo
+## Status of This Memo
 
 This document specifies an identity API standard for the internet community, and requests discussion and suggestions for improvements. Distribution of this document is unlimited.
 
@@ -12,28 +12,39 @@ Portable and interoperable cryptographic identity for networked workloads is per
 
 ## Table of Contents
 
-1\. [Introduction](#1-introduction)  
-2\. [Extensibility](#2-extensibility)  
-3\. [Service Definition](#3-service-definition)  
-4\. [Client and Server Behavior](#4-client-and-server-behavior)  
-4.1. [Identifying the Caller](#41-identifying-the-caller)  
-4.2. [Connection Lifetime](#42-connection-lifetime)  
-4.3. [Stream Responses](#43-stream-responses)  
-4.4. [Default Values and Redacted Information](#44-default-values-and-redacted-information)  
-4.5. [Mandatory Fields](#45-mandatory-fields)  
-4.6. [Federated Bundles](#46-federated-bundles)  
-5\. [X.509-SVID Profile](#5-x509-svid-profile)  
-5.1. [Profile Definition](#51-profile-definition)  
-5.2. [Profile RPCs](#52-profile-rpcs)  
-6\. [JWT-SVID Profile](#6-jwt-svid-profile)  
-6.1. [Profile Definition](#61-profile-definition)  
-6.2. [Profile RPCs](#62-profile-rpcs)  
-6.3. [JWT-SVID Validation](#63-jwt-svid-validation)  
-7\. [WIT-SVID Profile](#7-wit-svid-profile)  
-7.1. [Profile Definition](#71-profile-definition)  
-7.2. [Profile RPCs](#72-profile-rpcs)  
-8\. [Default Identity](#8-default-identity)  
-Appendix A. [Sample Implementation State Machines](#appendix-a-sample-implementation-state-machines)  
+<!-- toc -->
+- [1. Introduction](#1-introduction)
+- [2. Extensibility](#2-extensibility)
+- [3. Service Definition](#3-service-definition)
+- [4. Client and Server Behavior](#4-client-and-server-behavior)
+  - [4.1. Identifying the Caller](#41-identifying-the-caller)
+  - [4.2. Connection Lifetime](#42-connection-lifetime)
+  - [4.3. Stream Responses](#43-stream-responses)
+  - [4.4. Default Values and Redacted Information](#44-default-values-and-redacted-information)
+  - [4.5. Mandatory Fields](#45-mandatory-fields)
+  - [4.6. Federated Bundles](#46-federated-bundles)
+- [5. X.509-SVID Profile](#5-x509-svid-profile)
+  - [5.1. Profile Definition](#51-profile-definition)
+  - [5.2. Profile RPCs](#52-profile-rpcs)
+    - [5.2.1. FetchX509SVID](#521-fetchx509svid)
+    - [5.2.2. FetchX509Bundles](#522-fetchx509bundles)
+- [6. JWT-SVID Profile](#6-jwt-svid-profile)
+  - [6.1. Profile Definition](#61-profile-definition)
+  - [6.2. Profile RPCs](#62-profile-rpcs)
+    - [6.2.1. FetchJWTSVID](#621-fetchjwtsvid)
+    - [6.2.2. FetchJWTBundles](#622-fetchjwtbundles)
+    - [6.2.3. ValidateJWTSVID](#623-validatejwtsvid)
+  - [6.3. JWT-SVID Validation](#63-jwt-svid-validation)
+- [7. WIT-SVID Profile](#7-wit-svid-profile)
+  - [7.1. Profile Definition](#71-profile-definition)
+  - [7.2. Profile RPCs](#72-profile-rpcs)
+    - [7.2.1. FetchWITSVID](#721-fetchwitsvid)
+    - [7.2.2. FetchWITBundles](#722-fetchwitbundles)
+- [8. Default Identity](#8-default-identity)
+- [Appendix A. Sample Implementation State Machines](#appendix-a-sample-implementation-state-machines)
+  - [Server State Machine](#server-state-machine)
+  - [Client State Machine](#client-state-machine)
+<!-- tocstop -->
 
 ## 1. Introduction
 
@@ -63,17 +74,17 @@ Profiles are implemented as a group of related RPCs within a single `WorkloadAPI
 
 ## 4. Client and Server Behavior
 
-### 4.1 Identifying the Caller
+### 4.1. Identifying the Caller
 
 The SPIFFE Workload API supports any number of local clients, allowing it to bootstrap the identity of any process that can reach it. Typically, it is desirable to assign identities on a per-process basis, where certain processes are granted certain identities. In order to do this, the SPIFFE Workload API implementation must be able to ascertain the identity of the caller.
 
 The SPIFFE Workload Endpoint specification mandates the absence of direct client authentication, instead relying on out-of-band authenticity checks. As a result, it is the responsibility of the SPIFFE Workload Endpoint implementation to identify the caller. Information about the caller can then be used by the SPIFFE Workload API to determine the appropriate content to serve. For more information, please see the [Authentication](SPIFFE_Workload_Endpoint.md#5-authentication) section of the SPIFFE Workload Endpoint specification.
 
-### 4.2 Connection Lifetime
+### 4.2. Connection Lifetime
 
 Clients of the SPIFFE Workload API SHOULD maintain an open connection for as long as is reasonably possible, waiting on server response messages to be received on the stream. The connection may, at any time, be terminated by either the server or the client. In this case, the client SHOULD immediately establish a new connection. This helps ensure that the workload retains the most up-to-date set of identity related materials. SPIFFE Workload API server implementors may assume this property, and by not receiving messages in a timely manner, the workload may fall out-of-date, potentially impacting its availability.
 
-### 4.3 Stream Responses
+### 4.3. Stream Responses
 
 The SPIFFE Workload API includes RPCs utilizing gRPC server-side streams in order to facilitate rapid propagation of updates like revocations and CA certificate introductions. This enables clients to loop over server responses, accepting updated responses as they occur.
 
@@ -85,17 +96,17 @@ Finally, implementers of SPIFFE Workload API servers should be careful about pus
 
 For additional clarity, please see [Appendix A](#appendix-a-sample-implementation-state-machines) for sample implementation state machines.
 
-### 4.4 Default Values and Redacted Information
+### 4.4. Default Values and Redacted Information
 
 SPIFFE Workload API response messages are complete updates to previously sent response messages. When a response message contains fields which are set to default or empty values, clients MUST interpret the values of those fields to have been set to their default or empty values; previously received, non-default or non-empty values MUST NOT be retained by a client after receiving a default or empty value for the fields. For instance, a client receiving a default value in the `federated_bundles` field should discard the previously received `federated_bundles` value.
 
 Since every message MUST include the full set of information (see the [Stream Responses](#43-stream-responses) section), clients SHOULD interpret the absence of data as a redaction. As an example, if a client has loaded a bundle for `spiffe://foo.bar`, and receives a message that does not include a bundle for `spiffe://foo.bar`, then the bundle SHOULD be unloaded.
 
-### 4.5 Mandatory Fields
+### 4.5. Mandatory Fields
 
 Messages exchanged for the profile RPCs are comprised of both mandatory and optional fields. Servers receiving a message in which a mandatory field has a default value SHOULD respond with the "InvalidArgument" gRPC status code (see the [Error Codes](SPIFFE_Workload_Endpoint.md#6-error-codes) section in the SPIFFE Workload Endpoint specification for more information). Clients receiving a message in which a mandatory field has a default value SHOULD report an error and discard the message.
 
-### 4.6 Federated Bundles
+### 4.6. Federated Bundles
 
 Various RPCs defined in this specification can return trust bundles for foreign trust domains. Inclusion of foreign bundles enables workloads to communicate *across* trust domains, and is the primary mechanism through which federation is enabled. A bundle representing a foreign trust domain is known as a *Federated Bundle*.
 
@@ -105,7 +116,7 @@ When authenticating a client, the authenticator chooses the bundle representing 
 
 The X.509-SVID Profile of the SPIFFE Workload API provides a set of gRPC methods which can be used by workloads to retrieve [X.509-SVIDs](X509-SVID.md) and their related trust bundles. This profile outlines the signature of these methods, as well as related client and server behavior.
 
-### 5.1 Profile Definition
+### 5.1. Profile Definition
 
 The X.509-SVID Profile RPCs and associated messages are defined below. For the complete Workload API service definition, see [workloadapi.proto](workloadapi.proto).
 
@@ -193,15 +204,15 @@ message X509BundlesResponse {
 }
 ```
 
-### 5.2 Profile RPCs
+### 5.2. Profile RPCs
 
-#### 5.2.1 FetchX509SVID
+#### 5.2.1. FetchX509SVID
 
 The `FetchX509SVID` RPC streams back X509-SVIDs, and X.509 bundles for both the trust domain in which the server resides and foreign trust domains. These bundles MUST only be used to authenticate X509-SVIDs.
 
 The `X509SVIDRequest` request message is currently empty and is a placeholder for future expansion.
 
-The `X509SVIDResponse` response consists of a mandatory `svids` field, which MUST contain one or more `X509SVID` messages (one for each identity granted to the client). The `crl` and `federated_bundles` fields are optional. 
+The `X509SVIDResponse` response consists of a mandatory `svids` field, which MUST contain one or more `X509SVID` messages (one for each identity granted to the client). The `crl` and `federated_bundles` fields are optional.
 
 All fields in the `X509SVID` message are mandatory, with the exception of the `hint` field. When the `hint` field is set (i.e. non-empty), SPIFFE Workload API servers MUST ensure its value is unique amongst the set of returned SVIDs in any given `X509SVIDResponse` message. In the event that a SPIFFE Workload API client encounters more than one `X509SVID` message with the same `hint` value set, then the first message in the list SHOULD be selected.
 
@@ -209,7 +220,7 @@ If the client is not entitled to receive any X509-SVIDs, then the server SHOULD 
 
 As mentioned in [Stream Responses](#43-stream-responses), each `X509SVIDResponse` message returned on the `FetchX509SVID` stream contains the complete set of authorized SVIDs and bundles for the client at that point in time. As such, if the server redacts SVIDs from a subsequent response (or all SVIDs, i.e., returns a "PermissionDenied" gRPC status code) the client SHOULD cease using the redacted SVIDS.
 
-#### 5.2.2 FetchX509Bundles
+#### 5.2.2. FetchX509Bundles
 
 The `FetchX509Bundles` RPC streams back X.509 bundles for both the trust domain in which the server resides and foreign trust domains. These bundles MUST only be used to authenticate X509-SVIDs.
 
@@ -225,7 +236,7 @@ As mentioned in [Stream Responses](#43-stream-responses), each `X509BundlesRespo
 
 The JWT-SVID Profile of the SPIFFE Workload API provides a set of gRPC methods which can be used by workloads to retrieve JWT-SVIDs and their related trust bundles. This profile outlines the signature of these methods, as well as related client and server behavior.
 
-### 6.1 Profile Definition
+### 6.1. Profile Definition
 
 The JWT-SVID Profile RPCs and associated messages are defined below. For the complete Workload API service definition, see [workloadapi.proto](workloadapi.proto).
 
@@ -317,13 +328,13 @@ message ValidateJWTSVIDResponse {
 }
 ```
 
-### 6.2 Profile RPCs
+### 6.2. Profile RPCs
 
-#### 6.2.1 FetchJWTSVID
+#### 6.2.1. FetchJWTSVID
 
 The `FetchJWTSVID` RPC allows clients to request one or more short-lived JWT-SVIDs for a specific audience.
 
-The `JWTSVIDRequest` request message contains a mandatory `audience` field, which MUST contain the value to embed in the audience claim of the returned JWT-SVIDs. The `spiffe_id` field is optional, and is used to request a JWT-SVID for a specific SPIFFE ID. If unspecified, the server MUST return JWT-SVIDs for all identities authorized for the client. 
+The `JWTSVIDRequest` request message contains a mandatory `audience` field, which MUST contain the value to embed in the audience claim of the returned JWT-SVIDs. The `spiffe_id` field is optional, and is used to request a JWT-SVID for a specific SPIFFE ID. If unspecified, the server MUST return JWT-SVIDs for all identities authorized for the client.
 
 The `JWTSVIDResponse` response message consists of a mandatory `svids` field, which MUST contain one or more `JWTSVID` messages.
 
@@ -331,7 +342,7 @@ All fields in the `JWTSVID` message are mandatory, with the exception of the `hi
 
 If the client is not authorized for any identities, or not authorized for the specific identity requested via the `spiffe_id` field, then the server SHOULD respond with the "PermissionDenied" gRPC status code (see the [Error Codes](SPIFFE_Workload_Endpoint.md#6-error-codes) section in the SPIFFE Workload Endpoint specification for more information).
 
-#### 6.2.2 FetchJWTBundles
+#### 6.2.2. FetchJWTBundles
 
 The `FetchJWTBundles` RPC streams back JWT bundles for both the trust domain in which the server resides and foreign trust domains. These bundles MUST only be used to authenticate JWT-SVIDs.
 
@@ -345,13 +356,13 @@ If the client is not entitled to receive any JWT bundles, then the server SHOULD
 
 As mentioned in [Stream Responses](#43-stream-responses), each `JWTBundlesResponse` response contains the complete set of authorized JWT bundles for the client at that point in time. As such, if the server redacts bundles from a subsequent response (or all bundles, i.e., returns a "PermissionDenied" gRPC status code) the client SHOULD cease using the redacted bundles.
 
-#### 6.2.3 ValidateJWTSVID
+#### 6.2.3. ValidateJWTSVID
 
 The `ValidateJWTSVID` RPC validates JWT-SVIDs for a specific audience on behalf of a client. Further, the server MUST parse and validate the JWT-SVID according to the rules outlined in the [JWT-SVID](JWT-SVID.md) specification. The claims embedded in the JWT-SVID payload SHOULD be provided in the `claims` field in the `ValidateJWTSVIDResponse`; the claims defined by this specification above are required, however implementations MAY filter non-SPIFFE claims before returning them to the client. SPIFFE claims are required for interoperability.
 
 All fields in the `ValidateJWTSVIDRequest` and `ValidateJWTSVIDResponse` message are mandatory.
 
-### 6.3 JWT-SVID Validation
+### 6.3. JWT-SVID Validation
 
 Workload API clients SHOULD use the `ValidateJWTSVID` method for JWT validation if supported by the client, allowing the SPIFFE Workload API to perform validation on their behalf. Doing this removes the need for the workload to implement validation logic, which can be error prone.
 
@@ -368,7 +379,7 @@ The WIT-SVID Profile of the SPIFFE Workload API provides a set of gRPC methods w
 
 Unlike the X.509-SVID and JWT-SVID profiles, implementation of the WIT-SVID profile is optional. Where a server does not support the WIT-SVID profile, calls to all RPCs defined by the WIT-SVID profile MUST return the "Unimplemented" gRPC status code. If the client receives an "Unimplemented" status code calling a WIT-SVID profile RPC, it SHOULD NOT attempt to reconnect to the server using the WIT-SVID profile.
 
-### 7.1 Profile Definition
+### 7.1. Profile Definition
 
 The WIT-SVID Profile RPCs and associated messages are defined below. For the complete Workload API service definition, see [workloadapi.proto](workloadapi.proto).
 
@@ -452,11 +463,11 @@ message WITBundlesResponse {
 }
 ```
 
-### 7.2 Profile RPCs
+### 7.2. Profile RPCs
 
-#### 7.2.1 FetchWITSVID
+#### 7.2.1. FetchWITSVID
 
-The `FetchWITSVID` RPC streams back WIT-SVIDs. 
+The `FetchWITSVID` RPC streams back WIT-SVIDs.
 
 The `WITSVIDRequest` request message has a single optional `spiffe_id` field, which is used to request a WIT-SVID for a specific SPIFFE ID. If unspecified, the server MUST return WIT-SVIDs for all identities authorized for the client.
 
@@ -468,7 +479,7 @@ If the client is not entitled to receive any WIT-SVIDs, then the server SHOULD r
 
 As mentioned in [Stream Responses](#43-stream-responses), each `WITSVIDResponse` message returned on the `FetchWITSVID` stream contains the complete set of authorized SVIDs for the client at that point in time. As such, if the server redacts SVIDs from a subsequent response (or all SVIDs, i.e., returns a "PermissionDenied" gRPC status code) the client SHOULD cease using the redacted SVIDS.
 
-#### 7.2.2 FetchWITBundles
+#### 7.2.2. FetchWITBundles
 
 The `FetchWITBundles` RPC streams back bundles for both the trust domain in which the server resides and foreign trust domains. These bundles MUST only be used to authenticate WIT-SVIDs.
 
@@ -499,6 +510,7 @@ In order to provide clarity, the authors thought it would be useful to include s
 ### Server State Machine
 
 ![Sample server implementation](./img/workload_api_server_diagram.png)
+
 1. The SPIFFE Workload Endpoint listener is starting.
 2. The gRPC server is started with the SPIFFE Workload API handler, and is now accepting connections.
 3. An incoming FetchX509SVIDRequest is being validated. This includes checking for the mandatory security header, and ensuring that the caller has an identity available to it.
@@ -511,6 +523,7 @@ In order to provide clarity, the authors thought it would be useful to include s
 ### Client State Machine
 
 ![Sample client implementation](./img/workload_api_client_diagram.png)
+
 1. The Workload API client is dialing the SPIFFE Workload Endpoint.
 2. The client is invoking the FetchX509SVID RPC call, sending a request to the server.
 3. The client is blocked on receiving an X509SVIDResponse message from the server.
