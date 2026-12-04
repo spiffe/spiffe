@@ -4,7 +4,7 @@ syntax = "proto3";
 // See SPIFFE_WAG_Profile.md for the normative description of this service.
 //
 // Stability: Experimental.
-package spiffe.wag.v1;
+package spiffe.wag;
 
 import "brokerapi.proto";
 

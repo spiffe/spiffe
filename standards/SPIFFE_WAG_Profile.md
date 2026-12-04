@@ -106,14 +106,14 @@ Where an implementation records WAG signing keys in the trust domain's [SPIFFE b
 
 ## 5. Service Definition
 
-The service is defined by a Protocol Buffer (version 3) service definition in the `spiffe.wag.v1` package. The complete definition is found in [wag.proto](wag.proto).
+The service is defined by a Protocol Buffer (version 3) service definition in the `spiffe.wag` package. The complete definition is found in [wag.proto](wag.proto).
 
 The service is served on the SPIFFE Workload Endpoint and inherits its transport, security header, authentication, and error code rules (see the [SPIFFE Workload Endpoint](SPIFFE_Workload_Endpoint.md) specification). Implementation of this profile is OPTIONAL. Clients can discover support through gRPC Server Reflection as described in that specification. A server that does not implement this profile returns "Unimplemented" for its RPCs, and a client receiving "Unimplemented" SHOULD NOT retry.
 
 ### 5.1. Profile Definition
 
 ```protobuf
-package spiffe.wag.v1;
+package spiffe.wag;
 
 service WorkloadAuthorizationGrant {
     // Fetch Workload Authorization Grants for the calling workload, addressed
@@ -183,7 +183,7 @@ In addition to the codes defined by the [SPIFFE Workload Endpoint](SPIFFE_Worklo
 
 The Broker Profile lets a broker, as defined in the [SPIFFE Broker Endpoint](SPIFFE_Broker_Endpoint.md) specification, fetch WAGs on behalf of the workloads it represents. A broker that injects credentials into outgoing requests, such as a node proxy, can then obtain access tokens for a workload without the workload calling the Workload Endpoint.
 
-The service is defined in the same `spiffe.wag.v1` package in [wag.proto](wag.proto) and is served on the SPIFFE Broker Endpoint. It inherits that endpoint's transport, security header, mutual TLS authentication, authorization and error code rules. Implementation of this profile is OPTIONAL and is independent of the Workload Endpoint service in [Section 5](#5-service-definition). A server that does not implement it returns "Unimplemented".
+The service is defined in the same `spiffe.wag` package in [wag.proto](wag.proto) and is served on the SPIFFE Broker Endpoint. It inherits that endpoint's transport, security header, mutual TLS authentication, authorization and error code rules. Implementation of this profile is OPTIONAL and is independent of the Workload Endpoint service in [Section 5](#5-service-definition). A server that does not implement it returns "Unimplemented".
 
 The following parts of the [SPIFFE Broker API](SPIFFE_Broker_API.md) apply to this service as they do to the Broker API's own profiles:
 
@@ -196,7 +196,7 @@ The following parts of the [SPIFFE Broker API](SPIFFE_Broker_API.md) apply to th
 ### 6.1. Profile Definition
 
 ```protobuf
-package spiffe.wag.v1;
+package spiffe.wag;
 
 import "brokerapi.proto";
 
@@ -250,7 +250,7 @@ A client MUST NOT present a WAG to any party other than the authorization server
 
 ## 8. Security Considerations
 
-The WAG is a bearer credential. Anyone who obtains it can redeem it at the authorization server named in its `aud` until it expires, or, where the authorization server enforces single use, until it is first redeemed. A short lifetime, a single audience, and a new WAG per call limit what a stolen WAG is worth. Binding a WAG to a key held by the workload is an open issue in the WAG specification. A future version of this profile may add a key or CSR to the request once that is settled.
+The WAG is a bearer credential. Anyone who obtains it can redeem it at the authorization server named in its `aud` until it expires, or, where the authorization server enforces single use, until it is first redeemed. A short lifetime, a single audience, and a new WAG per call limit what a stolen WAG is worth. Binding a WAG to a key held by the workload is an open issue in the WAG specification.
 
 Because the server signs whatever audience the caller asks for, any workload entitled to a WAG can obtain one addressed to any authorization server. This does not grant access by itself: an authorization server accepts a WAG only from a Workload Identity Provider it has been configured to trust. Operators who want to limit which authorization servers a workload can reach SHOULD restrict permitted audiences per workload.
 
