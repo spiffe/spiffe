@@ -124,14 +124,16 @@ or profiles marked Incubating.
 ## 3. Marking Stability
 
 A specification declares its level with a banner immediately beneath the title,
-above the existing "Status of this Memo" section. Use the variant matching the
+above the existing "Status of This Memo" section. Use the variant matching the
 level:
 
+```markdown
 > **Stability: Experimental** - see [STABILITY.md](STABILITY.md).
 
 > **Stability: Incubating** - see [STABILITY.md](STABILITY.md).
 
 > **Stability: Stable** - see [STABILITY.md](STABILITY.md).
+```
 
 ### 3.1. Marking Part of a Specification
 
