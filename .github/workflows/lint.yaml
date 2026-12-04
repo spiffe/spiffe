@@ -18,3 +18,5 @@ jobs:
           persist-credentials: false
       - name: Lint Markdown
         run: make lint
+        env:
+          RUMDL_OUTPUT_FORMAT: github
