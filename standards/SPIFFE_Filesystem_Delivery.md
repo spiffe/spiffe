@@ -92,7 +92,7 @@ Because the credential folder contains sensitive credentials, provisioning
 systems SHOULD ensure that their contents do not appear on physical disks or in
 automatic backups.
 
-### 2.1 Credential Bundle
+### 2.1. Credential Bundle
 
 A credential bundle file contains the application's private key and certificate
 chain. Combining these together into one file ensures that the provisioning
@@ -137,7 +137,7 @@ credential-bundle.private-key.x509.pem file could compromise the security of
 TLS sessions. The provisioning system SHOULD be configured to limit access to
 the credential-bundle.private-key.x509.pem file to only the intended consumer(s).
 
-### 2.2 SPIFFE Trust Bundles
+### 2.2. SPIFFE Trust Bundles
 
 The credential folder will contain one or more trust bundles, one for the
 workload's own trust domain and one per trust domain that the provisioning
@@ -167,7 +167,7 @@ these certificates for standard server TLS certificate verification. In
 particular, it is *never* safe to combine the contents of more than one SPIFFE
 trust bundle into a single, undifferentiated bag of root certificates.
 
-### 2.3 Redaction
+### 2.3. Redaction
 
 Over time, a provisioning system may need to withdraw something it previously
 supplied: a trust domain may be de-federated, a trust anchor may be retired from
@@ -203,7 +203,7 @@ for example through application-specific configuration, as is any filesystem
 permission needed to keep a credential folder readable only by its intended
 workload.
 
-### 3.1 Loading and Refreshing the Credential Bundle
+### 3.1. Loading and Refreshing the Credential Bundle
 
 Before the application can use its SPIFFE credentials, it needs to load the
 credential bundle from the filesystem.
@@ -228,7 +228,7 @@ key may be different, or the certificate may be issued from a different root,
 with different intermediates. The provisioning system may also redact the
 credential bundle entirely, as described in [section 2.3](#23-redaction).
 
-### 3.2 Validating Peer SPIFFE Certificates
+### 3.2. Validating Peer SPIFFE Certificates
 
 In order to verify a SPIFFE X.509 SVID presented by a peer, the application
 needs to determine the correct SPIFFE trust bundle for the peer's trust domain.
