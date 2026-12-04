@@ -74,6 +74,9 @@ these conventions when reviewing pull requests.
   * Specifications in `standards/` are linted with [rumdl](https://github.com/rvben/rumdl) in CI,
     configured by `.rumdl.toml`. Run `make lint` to check them and `make fmt` to fix most issues,
     including regenerating the table of contents between the `<!-- toc -->` markers
+  * Markdown across the repository, except `ssc/elections/`, is spell checked with
+    [typos](https://github.com/crate-ci/typos), configured by `_typos.toml`. `make lint` runs it
+    too, and `make fmt` fixes typos that have a single suggested correction
 
 #### Third-party code
 
