@@ -17,6 +17,19 @@ jobs:
         with:
           persist-credentials: false
       - name: Lint Markdown
-        run: make lint
+        run: make lint-markdown
         env:
           RUMDL_OUTPUT_FORMAT: github
+
+  spelling:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check spelling
+        shell: bash
+        run: |
+          make lint-spelling TYPOS_FORMAT=json | jq -r 'select(.type == "typo") |
+            "::error file=\(.path | ltrimstr("./")),line=\(.line_num),title=typos::`\(.typo)` should be \(.corrections | map("`\(.)`") | join(", "))"'
