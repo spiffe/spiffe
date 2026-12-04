@@ -7,7 +7,8 @@ style = "dash"
 
 [MD063]
 enabled = true
-style = "title_case"
+style = "title-case"
+ignore-words = ["At"]
 
 [MD073]
 enabled = true
