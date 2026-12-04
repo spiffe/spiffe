@@ -70,6 +70,10 @@ these conventions when reviewing pull requests.
   * [Google shell conventions](https://google.github.io/styleguide/shellguide.html)
 * **Python**
   * [PEP8](https://www.python.org/dev/peps/pep-0008/)
+* **Markdown**
+  * Specifications in `standards/` are linted with [rumdl](https://github.com/rvben/rumdl) in CI,
+    configured by `.rumdl.toml`. Run `make lint` to check them and `make fmt` to fix most issues,
+    including regenerating the table of contents between the `<!-- toc -->` markers
 
 #### Third-party code
 
