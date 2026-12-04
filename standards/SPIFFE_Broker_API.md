@@ -35,7 +35,6 @@ Brokers are trusted infrastructure components that can act on-behalf-of workload
 5.2. [Profile RPCs](#52-profile-rpcs)  
 5.2.1. [SubscribeToX509SVID](#521-subscribetox509svid)  
 5.2.2. [SubscribeToX509Bundles](#522-subscribetox509bundles)  
-5.3. [Default Identity](#53-default-identity)  
 6\. [JWT-SVID Profile](#6-jwt-svid-profile)  
 6.1. [Profile Definition](#61-profile-definition)  
 6.2. [Profile RPCs](#62-profile-rpcs)  
@@ -46,6 +45,7 @@ Brokers are trusted infrastructure components that can act on-behalf-of workload
 7.2. [Profile RPCs](#72-profile-rpcs)  
 7.2.1. [SubscribeToWITSVID](#721-subscribetowitsvid)  
 7.2.2. [SubscribeToWITBundles](#722-subscribetowitbundles)  
+8\. [Default Identity](#8-default-identity)  
 Appendix A. [Sample Implementation State Machines](#appendix-a-sample-implementation-state-machines)  
 
 ## 1. Introduction
@@ -430,12 +430,6 @@ If the referenced workload does not exist or is not entitled to receive any X.50
 
 As mentioned in [Stream Responses](#44-stream-responses), each `SubscribeToX509BundlesResponse` response contains the complete set of authorized X.509 bundles of the workload at that point in time. As such, if the server redacts bundles from a subsequent response that was in context of the referenced workload the Broker SHOULD cease using the bundles. This includes situations where the server returns a `PermissionDenied`, in which case the Broker is expected to drop all previously received bundles **for the referenced workload only**; bundles held on behalf of other workloads MUST NOT be affected (see [Section 4.2 Remote procedure scope](#42-remote-procedure-scope)).
 
-### 5.3 Default Identity
-
-Servers and clients of Broker API are expected to follow the behavior as defined in section 8 of the [SPIFFE Workload API](./SPIFFE_Workload_API.md#8-default-identity) when multiple identities are returned.
-
-The Broker is expected to use the default identity in situations where it cannot determine the expected usage and is not able to deliver multiple identities to the workload. When it is able to deliver multiple identities to workloads it MUST identify these identities with their corresponding `hint` as delivered by the SPIFFE Broker API and clients MUST be able to use these identifiers to identify identities.
-
 ## 6. JWT-SVID Profile
 
 The JWT-SVID Profile of the SPIFFE Broker API provides a set of gRPC methods which can be used by a Broker to retrieve JWT-SVIDs and their related trust bundles on behalf of workloads. This profile outlines the signature of these methods, as well as related client and server behavior.
@@ -677,6 +671,12 @@ Bundles are encoded in JWK Set format as defined by [RFC 7517](https://tools.iet
 If the referenced workload does not exist or is not entitled to receive any WIT bundles, then the server MUST respond with an appropriate gRPC status code as specified in [Section 4.8](#48-workload-references-and-svid-entitlements). Under such a case, the Broker MAY attempt to reconnect with another call to the `SubscribeToWITBundles` RPC after a backoff.
 
 As mentioned in [Stream Responses](#44-stream-responses), each `SubscribeToWITBundlesResponse` response contains the complete set of authorized WIT bundles of the workload at that point in time. As such, if the server redacts bundles from a subsequent response that was in context of the referenced workload the Broker SHOULD cease using the redacted bundles. This includes situations where the server returns a `PermissionDenied`, in which case the Broker is expected to drop all previously received bundles **for the referenced workload only**; bundles held on behalf of other workloads MUST NOT be affected (see [Section 4.2 Remote procedure scope](#42-remote-procedure-scope)).
+
+## 8. Default Identity
+
+Servers and clients of Broker API are expected to follow the behavior as defined in section 8 of the [SPIFFE Workload API](./SPIFFE_Workload_API.md#8-default-identity) when multiple identities are returned.
+
+The Broker is expected to use the default identity in situations where it cannot determine the expected usage and is not able to deliver multiple identities to the workload. When it is able to deliver multiple identities to workloads it MUST identify these identities with their corresponding `hint` as delivered by the SPIFFE Broker API and clients MUST be able to use these identifiers to identify identities.
 
 ## Appendix A. Sample Implementation State Machines
 
