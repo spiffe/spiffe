@@ -16,12 +16,14 @@ The SPIFFE standard provides a specification for a framework capable of bootstra
 
 ## Table of Contents
 
-1\. [Introduction](#1-introduction)  
-2\. [The SPIFFE ID](#2-the-spiffe-id)  
-3\. [The SPIFFE Verifiable Identity Document](#3-the-spiffe-verifiable-identity-document)  
-4\. [The Workload API](#4-the-workload-api)  
-5\. [Conclusion](#5-conclusion)  
-Appendix A. [List of SPIFFE Specifications](#appendix-a-list-of-spiffe-specifications)  
+<!-- toc -->
+- [1. Introduction](#1-introduction)
+- [2. The SPIFFE ID](#2-the-spiffe-id)
+- [3. The SPIFFE Verifiable Identity Document](#3-the-spiffe-verifiable-identity-document)
+- [4. The Workload API](#4-the-workload-api)
+- [5. Conclusion](#5-conclusion)
+- [Appendix A. List of SPIFFE Specifications](#appendix-a-list-of-spiffe-specifications)
+<!-- tocstop -->
 
 ## 1. Introduction
 

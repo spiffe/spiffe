@@ -16,23 +16,25 @@ For more general information about SPIFFE, please see the [Secure Production Ide
 
 ## Table of Contents
 
-1\. [Introduction](#1-introduction)  
-2\. [SPIFFE Identity](#2-spiffe-identity)  
-2.1. [Trust Domain](#21-trust-domain)  
-2.1.1. [Trust Domain Name Collisions](#211-trust-domain-name-collisions)  
-2.2. [Path](#22-path)  
-2.3. [Maximum SPIFFE ID Length](#23-maximum-spiffe-id-length)  
-2.4. [SPIFFE ID Parsing](#24-spiffe-id-parsing)  
-3\. [SPIFFE Verifiable Identity Document](#3-spiffe-verifiable-identity-document)  
-3.1. [SVID Trust](#31-svid-trust)  
-3.2. [SVID Components](#32-svid-components)  
-3.3. [SVID Format](#33-svid-format)  
-4\. [Security Considerations](#4-security-considerations)  
-4.1. [SVID Assertions](#41-svid-assertions)  
-4.1.1. [Temporal Accuracy](#411-temporal-accuracy)  
-4.1.2. [Scope and Influence](#412-scope-and-influence)  
-4.1.3. [Interpretation](#413-interpretation)  
-4.1.4. [Veracity](#414-veracity)  
+<!-- toc -->
+- [1. Introduction](#1-introduction)
+- [2. SPIFFE Identity](#2-spiffe-identity)
+  - [2.1. Trust Domain](#21-trust-domain)
+    - [2.1.1. Trust Domain Name Collisions](#211-trust-domain-name-collisions)
+  - [2.2. Path](#22-path)
+  - [2.3. Maximum SPIFFE ID Length](#23-maximum-spiffe-id-length)
+  - [2.4. SPIFFE ID Parsing](#24-spiffe-id-parsing)
+- [3. SPIFFE Verifiable Identity Document](#3-spiffe-verifiable-identity-document)
+  - [3.1. SVID Trust](#31-svid-trust)
+  - [3.2. SVID Components](#32-svid-components)
+  - [3.3. SVID Format](#33-svid-format)
+- [4. Security Considerations](#4-security-considerations)
+  - [4.1. SVID Assertions](#41-svid-assertions)
+    - [4.1.1. Temporal Accuracy](#411-temporal-accuracy)
+    - [4.1.2. Scope and Influence](#412-scope-and-influence)
+    - [4.1.3. Interpretation](#413-interpretation)
+    - [4.1.4. Veracity](#414-veracity)
+<!-- tocstop -->
 
 ## 1. Introduction
 

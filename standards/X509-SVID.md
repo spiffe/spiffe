@@ -16,24 +16,26 @@ This document defines a standard in which an X.509 certificate is used as an SVI
 
 ## Table of Contents
 
-1\. [Introduction](#1-introduction)  
-2\. [SPIFFE ID](#2-spiffe-id)  
-3\. [Hierarchy](#3-hierarchy)  
-3.1. [Leaf Certificates](#31-leaf-certificates)  
-3.2. [Signing Certificates](#32-signing-certificates)  
-4\. [Constraints and Usage](#4-constraints-and-usage)  
-4.1. [Basic Constraints](#41-basic-constraints)  
-4.2. [Name Constraints](#42-name-constraints)  
-4.3. [Key Usage](#43-key-usage)  
-4.4. [Extended Key Usage](#44-extended-key-usage)  
-5\. [Validation](#5-validation)  
-5.1. [Path Validation](#51-path-validation)  
-5.2. [Leaf Validation](#52-leaf-validation)  
-6\. [Representation in the SPIFFE Bundle](#6-representation-in-the-spiffe-bundle)  
-6.1. [Publishing SPIFFE Bundle Elements](#61-publishing-spiffe-bundle-elements)  
-6.2. [Consuming a SPIFFE Bundle](#62-consuming-a-spiffe-bundle)  
-7\. [Conclusion](#7-conclusion)  
-Appendix A. [X.509 Field Reference](#appendix-a-x509-field-reference)  
+<!-- toc -->
+- [1. Introduction](#1-introduction)
+- [2. SPIFFE ID](#2-spiffe-id)
+- [3. Hierarchy](#3-hierarchy)
+  - [3.1. Leaf Certificates](#31-leaf-certificates)
+  - [3.2. Signing Certificates](#32-signing-certificates)
+- [4. Constraints and Usage](#4-constraints-and-usage)
+  - [4.1. Basic Constraints](#41-basic-constraints)
+  - [4.2. Name Constraints](#42-name-constraints)
+  - [4.3. Key Usage](#43-key-usage)
+  - [4.4. Extended Key Usage](#44-extended-key-usage)
+- [5. Validation](#5-validation)
+  - [5.1. Path Validation](#51-path-validation)
+  - [5.2. Leaf Validation](#52-leaf-validation)
+- [6. Representation in the SPIFFE Bundle](#6-representation-in-the-spiffe-bundle)
+  - [6.1. Publishing SPIFFE Bundle Elements](#61-publishing-spiffe-bundle-elements)
+  - [6.2. Consuming a SPIFFE Bundle](#62-consuming-a-spiffe-bundle)
+- [7. Conclusion](#7-conclusion)
+- [Appendix A. X.509 Field Reference](#appendix-a-x509-field-reference)
+<!-- tocstop -->
 
 ## 1. Introduction
 

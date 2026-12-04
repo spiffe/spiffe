@@ -2,14 +2,16 @@
 
 ## Table of Contents
 
-1\. [What this is](#1-what-this-is)  
-2\. [Stability levels](#2-stability-levels)  
-2.1. [Proposed](#21-proposed)  
-2.2. [Experimental](#22-experimental)  
-2.3. [Incubating](#23-incubating)  
-2.4. [Stable](#24-stable)  
-3\. [Marking stability](#3-marking-stability)  
-3.1. [Marking part of a specification](#31-marking-part-of-a-specification)  
+<!-- toc -->
+- [1. What This Is](#1-what-this-is)
+- [2. Stability Levels](#2-stability-levels)
+  - [2.1. Proposed](#21-proposed)
+  - [2.2. Experimental](#22-experimental)
+  - [2.3. Incubating](#23-incubating)
+  - [2.4. Stable](#24-stable)
+- [3. Marking Stability](#3-marking-stability)
+  - [3.1. Marking Part of a Specification](#31-marking-part-of-a-specification)
+<!-- tocstop -->
 
 ## 1. What This Is
 

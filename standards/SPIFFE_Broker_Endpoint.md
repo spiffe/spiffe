@@ -12,14 +12,16 @@ The SPIFFE Broker Endpoint is a dedicated endpoint for trusted infrastructure co
 
 ## Table of Contents
 
-1\. [Introduction](#1-introduction)  
-2\. [Accessibility](#2-accessibility)  
-3\. [Transport](#3-transport)  
-3.1. [Transport Security](#31-transport-security)  
-4\. [Locating the Endpoint](#4-locating-the-endpoint)  
-5\. [Authentication and Authorization](#5-authentication-and-authorization)  
-6\. [Error Codes](#6-error-codes)  
-7\. [Extensibility and Services Rendered](#7-extensibility-and-services-rendered)  
+<!-- toc -->
+- [1. Introduction](#1-introduction)
+- [2. Accessibility](#2-accessibility)
+- [3. Transport](#3-transport)
+  - [3.1. Transport Security](#31-transport-security)
+- [4. Locating the Endpoint](#4-locating-the-endpoint)
+- [5. Authentication and Authorization](#5-authentication-and-authorization)
+- [6. Error Codes](#6-error-codes)
+- [7. Extensibility and Services Rendered](#7-extensibility-and-services-rendered)
+<!-- tocstop -->
 
 ## 1. Introduction
 
