@@ -2,7 +2,7 @@
 
 > **Stability: Incubating** - see [STABILITY.md](STABILITY.md).
 
-## Status of this Memo
+## Status of This Memo
 
 This document specifies an identity endpoint standard for the internet community, and requests discussion and suggestions for improvements. Distribution of this document is unlimited.
 
@@ -34,6 +34,7 @@ Since this has been introduced, the pattern has evolved to locate the proxy from
 Another use case for the broker is a node agent placed in front of other, potentially multiple, node agents and routing requests. This can be for functional and non-functional reasons.
 
 The following diagram illustrates the different endpoints and their audiences.
+
 ```mermaid
 flowchart TD
     Workload

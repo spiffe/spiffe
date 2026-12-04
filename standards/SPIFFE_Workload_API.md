@@ -2,7 +2,7 @@
 
 > **Stability: Stable** - see [STABILITY.md](STABILITY.md).
 
-## Status of this Memo
+## Status of This Memo
 
 This document specifies an identity API standard for the internet community, and requests discussion and suggestions for improvements. Distribution of this document is unlimited.
 
@@ -201,7 +201,7 @@ The `FetchX509SVID` RPC streams back X509-SVIDs, and X.509 bundles for both the 
 
 The `X509SVIDRequest` request message is currently empty and is a placeholder for future expansion.
 
-The `X509SVIDResponse` response consists of a mandatory `svids` field, which MUST contain one or more `X509SVID` messages (one for each identity granted to the client). The `crl` and `federated_bundles` fields are optional. 
+The `X509SVIDResponse` response consists of a mandatory `svids` field, which MUST contain one or more `X509SVID` messages (one for each identity granted to the client). The `crl` and `federated_bundles` fields are optional.
 
 All fields in the `X509SVID` message are mandatory, with the exception of the `hint` field. When the `hint` field is set (i.e. non-empty), SPIFFE Workload API servers MUST ensure its value is unique amongst the set of returned SVIDs in any given `X509SVIDResponse` message. In the event that a SPIFFE Workload API client encounters more than one `X509SVID` message with the same `hint` value set, then the first message in the list SHOULD be selected.
 
@@ -323,7 +323,7 @@ message ValidateJWTSVIDResponse {
 
 The `FetchJWTSVID` RPC allows clients to request one or more short-lived JWT-SVIDs for a specific audience.
 
-The `JWTSVIDRequest` request message contains a mandatory `audience` field, which MUST contain the value to embed in the audience claim of the returned JWT-SVIDs. The `spiffe_id` field is optional, and is used to request a JWT-SVID for a specific SPIFFE ID. If unspecified, the server MUST return JWT-SVIDs for all identities authorized for the client. 
+The `JWTSVIDRequest` request message contains a mandatory `audience` field, which MUST contain the value to embed in the audience claim of the returned JWT-SVIDs. The `spiffe_id` field is optional, and is used to request a JWT-SVID for a specific SPIFFE ID. If unspecified, the server MUST return JWT-SVIDs for all identities authorized for the client.
 
 The `JWTSVIDResponse` response message consists of a mandatory `svids` field, which MUST contain one or more `JWTSVID` messages.
 
@@ -456,7 +456,7 @@ message WITBundlesResponse {
 
 #### 7.2.1 FetchWITSVID
 
-The `FetchWITSVID` RPC streams back WIT-SVIDs. 
+The `FetchWITSVID` RPC streams back WIT-SVIDs.
 
 The `WITSVIDRequest` request message has a single optional `spiffe_id` field, which is used to request a WIT-SVID for a specific SPIFFE ID. If unspecified, the server MUST return WIT-SVIDs for all identities authorized for the client.
 
@@ -499,6 +499,7 @@ In order to provide clarity, the authors thought it would be useful to include s
 ### Server State Machine
 
 ![Sample server implementation](./img/workload_api_server_diagram.png)
+
 1. The SPIFFE Workload Endpoint listener is starting.
 2. The gRPC server is started with the SPIFFE Workload API handler, and is now accepting connections.
 3. An incoming FetchX509SVIDRequest is being validated. This includes checking for the mandatory security header, and ensuring that the caller has an identity available to it.
@@ -511,6 +512,7 @@ In order to provide clarity, the authors thought it would be useful to include s
 ### Client State Machine
 
 ![Sample client implementation](./img/workload_api_client_diagram.png)
+
 1. The Workload API client is dialing the SPIFFE Workload Endpoint.
 2. The client is invoking the FetchX509SVID RPC call, sending a request to the server.
 3. The client is blocked on receiving an X509SVIDResponse message from the server.

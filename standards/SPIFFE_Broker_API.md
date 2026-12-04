@@ -2,7 +2,7 @@
 
 > **Stability: Incubating** - see [STABILITY.md](STABILITY.md).
 
-## Status of this Memo
+## Status of This Memo
 
 This document specifies an identity API standard for the internet community, and requests discussion and suggestions for improvements. Distribution of this document is unlimited.
 
@@ -78,16 +78,16 @@ The SPIFFE Broker API requires a mechanism to identify the entity for which the 
 
 References fall into two broad categories:
 
-* **Local references** identify a running process co-located with the Broker (e.g., process ID). They are only meaningful in the local execution environment and have a process-like lifecycle.
-* **Object references** identify an addressable object in a control plane that represents an identity (e.g., a Kubernetes object). They are valid across the scope of that control plane (e.g., the cluster) and have a lifecycle tied to the object's existence in that control plane.
+- **Local references** identify a running process co-located with the Broker (e.g., process ID). They are only meaningful in the local execution environment and have a process-like lifecycle.
+- **Object references** identify an addressable object in a control plane that represents an identity (e.g., a Kubernetes object). They are valid across the scope of that control plane (e.g., the cluster) and have a lifecycle tied to the object's existence in that control plane.
 
 Throughout this specification, "workload" is used as a shorthand for the entity that the reference resolves to, regardless of whether that entity is a running process or a control-plane object.
 
 References MUST satisfy the following requirements:
 
-* Uniqueness: Each reference MUST uniquely identify a single entity within its applicable scope (the local node for local references; the relevant control plane for object references) at any given time
-* Scope: Local references MUST NOT be used across network boundaries or different nodes; object references MUST NOT be used across control planes (e.g., across Kubernetes clusters)
-* Dereferenceability: The server MUST be able to verify that the referenced entity exists and is accessible for identity operations
+- Uniqueness: Each reference MUST uniquely identify a single entity within its applicable scope (the local node for local references; the relevant control plane for object references) at any given time
+- Scope: Local references MUST NOT be used across network boundaries or different nodes; object references MUST NOT be used across control planes (e.g., across Kubernetes clusters)
+- Dereferenceability: The server MUST be able to verify that the referenced entity exists and is accessible for identity operations
 
 #### 3.1.1 Reference Resolution
 
@@ -97,7 +97,7 @@ References MUST be resolved on the server and the server MUST verify the existen
 
 Servers MUST NOT trust reference data provided by the client without independent verification. For example, when a client provides a PID reference, the server SHOULD independently verify the process exists and collect workload identity attributes through secure channels (e.g., /proc filesystem, container runtime APIs) rather than accepting client-provided attributes at face value.
 
-#### 3.1.2 Reference scope
+#### 3.1.2 Reference Scope
 
 Some references — such as the process ID — are only meaningful and discoverable on the local node. Clients MUST ensure that local references are not sent to remote Broker API servers, and deployments MUST ensure servers do not receive requests originating from outside the node they run on. This mitigates situations where a Broker requests credentials with a process ID from a different node, where that process ID is used by a different workload.
 
@@ -110,6 +110,7 @@ The specification currently defines two builtin workload reference types.
 **Process ID (PID) Reference**: Identifies a workload by its process identifier. The PID MUST be a positive integer. This reference type is universally supported across POSIX-compliant systems.
 
 Example:
+
 ```protobuf
 WorkloadReference {
   reference: Any {
@@ -134,6 +135,7 @@ The mapping from a Kubernetes object to a SPIFFE ID is implementation-defined; t
 Examples:
 
 Namespaced core resource (Pod) by name and UID:
+
 ```protobuf
 WorkloadReference {
   reference: Any {
@@ -149,6 +151,7 @@ WorkloadReference {
 
 Pod by UID only — the common case for Brokers that observe pod UIDs from the
 Kubernetes runtime but do not have the pod's namespaced name handy:
+
 ```protobuf
 WorkloadReference {
   reference: Any {
@@ -162,6 +165,7 @@ WorkloadReference {
 ```
 
 Namespaced non-core resource (Deployment) by namespaced name only:
+
 ```protobuf
 WorkloadReference {
   reference: Any {
@@ -176,6 +180,7 @@ WorkloadReference {
 
 Namespaced ServiceAccount by namespaced name (a common identity anchor for
 workloads in Kubernetes):
+
 ```protobuf
 WorkloadReference {
   reference: Any {
@@ -189,6 +194,7 @@ WorkloadReference {
 ```
 
 Namespaced custom resource (Flux Kustomization) by UID only:
+
 ```protobuf
 WorkloadReference {
   reference: Any {
@@ -202,6 +208,7 @@ WorkloadReference {
 ```
 
 Cluster-scoped core resource (Node) by name:
+
 ```protobuf
 WorkloadReference {
   reference: Any {
@@ -224,7 +231,7 @@ Implementations extending the reference types SHOULD document their extensions, 
 
 ## 4. Client and Server Behavior
 
-### 4.1 Authenticating and authorizing the Caller
+### 4.1 Authenticating and Authorizing the Caller
 
 The SPIFFE Broker API makes use of the authentication and authorization at the [SPIFFE Broker Endpoint](./SPIFFE_Broker_Endpoint.md#5-authentication-and-authorization) to identify and authorize the caller.
 
@@ -234,7 +241,7 @@ Implementations MAY enforce more fine-grained access control by inspecting data 
 
 Because the [SPIFFE Broker Endpoint](./SPIFFE_Broker_Endpoint.md#3-transport) MAY be served over a TCP listen socket, the caller is not necessarily co-located with the implementation. Authorized brokers MAY therefore request SVIDs from outside the cluster or host on which the implementation runs, provided they satisfy the authentication and authorization requirements of the SPIFFE Broker Endpoint. Where this is not desired, an implementation can restrict such access either by differentiating on the SPIFFE ID of the broker as part of its authorization policy, or by limiting the endpoint to local accessibility, for instance by serving it over a Unix Domain Socket.
 
-### 4.2 Remote procedure scope
+### 4.2 Remote Procedure Scope
 
 Every invocation of a remote procedure (RPC) at the SPIFFE Broker API, including its request and responses (potentially multiple), are in context of a concrete workload. Clients are expected to invoke RPCs for each workload they represent individually and isolate them from each other accordingly. An X509 Bundle response, for instance, is only valid for the workload the request has referenced and MUST NOT be applied, visible or in any other way impact other workloads. Same applies to all other RPCs in the scope of the SPIFFE Broker API.
 
@@ -270,7 +277,7 @@ Response messages of the SPIFFE Broker API contain federated bundles. The usage 
 
 It is important to highlight that bundles MUST only be used in the context of the workload that was referenced in the corresponding request as described in [Section 4.2 Remote Procedure Scope](#42-remote-procedure-scope) and [Section 4.4 Stream Responses](#44-stream-responses) of this specification.
 
-### 4.8 Workload References and SVID entitlements
+### 4.8 Workload References and SVID Entitlements
 
 Implementations MUST validate that the workload reference points to an existing, accessible workload before processing any identity requests. The server MUST return appropriate gRPC status codes to indicate different failure conditions:
 
@@ -281,6 +288,7 @@ Implementations MUST validate that the workload reference points to an existing,
 | The referenced workload exists but is not entitled to receive an SVID or bundle | PermissionDenied | WORKLOAD_NOT_ENTITLED |
 
 Servers SHOULD include `google.rpc.ErrorInfo` details with the error response containing:
+
 - `reason`: One of the error reasons specified in the table above
 - `domain`: "spiffe.io"
 - `metadata`: Optional contextual information such as the PID value or other debugging details
