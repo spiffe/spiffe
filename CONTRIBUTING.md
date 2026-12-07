@@ -19,6 +19,28 @@ If your proposal comes under the purview of a SIG, reach out to the SIG lead and
 first (bugfixes and changes with minor impact don't need this). The SIG lead may refer you to the
 broader group.
 
+## Working on an issue
+
+We're glad you want to help! To make sure your time is well spent and that work isn't duplicated,
+issues are assigned to contributors by the maintainers.
+
+If you'd like to work on an open issue:
+
+1. **Say so on the issue.** Leave a comment saying you're interested and briefly describe how you
+   plan to approach it. You can also reach out to a maintainer on Slack or at a community call.
+1. **Wait to be assigned.** A maintainer will confirm the approach and assign the issue to you. Some
+   issues, especially changes to the standards, need discussion before any text or code is written,
+   and that conversation often shapes the solution.
+1. **Then open your pull request** and link it to the issue.
+
+Please don't open a pull request for an issue that isn't assigned to you, or for one that someone
+else is already working on. Pull requests like that may be closed without review. This isn't a
+judgement on the work. It's how we keep the review load manageable and make sure contributions
+reflect the project's direction.
+
+You're welcome to use AI-assisted tools, but you're responsible for what you submit. Make sure you
+understand the change, can explain it, and can respond to review feedback yourself.
+
 ## Sending a pull request
 
 1. Fork the repo
