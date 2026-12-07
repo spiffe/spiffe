@@ -2,7 +2,7 @@
 
 > **Stability: Incubating** - see [STABILITY.md](STABILITY.md).
 
-## Status of this Memo
+## Status of This Memo
 
 This document specifies an identity API standard for the internet community, and requests discussion and suggestions for improvements. Distribution of this document is unlimited.
 
@@ -12,41 +12,46 @@ Brokers are trusted infrastructure components that can act on-behalf-of workload
 
 ## Table of Contents
 
-1\. [Introduction](#1-introduction)  
-2\. [Extensibility](#2-extensibility)  
-3\. [Service Definition](#3-service-definition)  
-3.1. [Workload Reference](#31-workload-reference)  
-3.1.1. [Reference Resolution](#311-reference-resolution)  
-3.1.2. [Reference scope](#312-reference-scope)  
-3.1.3. [Builtin Reference Types](#313-builtin-reference-types)  
-3.1.4. [Extensibility](#314-extensibility)  
-4\. [Client and Server Behavior](#4-client-and-server-behavior)  
-4.1. [Authenticating and authorizing the Caller](#41-authenticating-and-authorizing-the-caller)  
-4.2. [Remote procedure scope](#42-remote-procedure-scope)  
-4.3. [Connection Lifetime](#43-connection-lifetime)  
-4.4. [Stream Responses](#44-stream-responses)  
-4.5. [Default Values and Redacted Information](#45-default-values-and-redacted-information)  
-4.6. [Mandatory Fields](#46-mandatory-fields)  
-4.7. [Federated Bundles](#47-federated-bundles)  
-4.8. [Workload References and SVID entitlements](#48-workload-references-and-svid-entitlements)  
-4.9. [Workload Lifecycle](#49-workload-lifecycle)  
-5\. [X.509-SVID Profile](#5-x509-svid-profile)  
-5.1. [Profile Definition](#51-profile-definition)  
-5.2. [Profile RPCs](#52-profile-rpcs)  
-5.2.1. [SubscribeToX509SVID](#521-subscribetox509svid)  
-5.2.2. [SubscribeToX509Bundles](#522-subscribetox509bundles)  
-6\. [JWT-SVID Profile](#6-jwt-svid-profile)  
-6.1. [Profile Definition](#61-profile-definition)  
-6.2. [Profile RPCs](#62-profile-rpcs)  
-6.2.1. [FetchJWTSVID](#621-fetchjwtsvid)  
-6.2.2. [SubscribeToJWTBundles](#622-subscribetojwtbundles)  
-7\. [WIT-SVID Profile](#7-wit-svid-profile)  
-7.1. [Profile Definition](#71-profile-definition)  
-7.2. [Profile RPCs](#72-profile-rpcs)  
-7.2.1. [SubscribeToWITSVID](#721-subscribetowitsvid)  
-7.2.2. [SubscribeToWITBundles](#722-subscribetowitbundles)  
-8\. [Default Identity](#8-default-identity)  
-Appendix A. [Sample Implementation State Machines](#appendix-a-sample-implementation-state-machines)  
+<!-- toc -->
+- [1. Introduction](#1-introduction)
+- [2. Extensibility](#2-extensibility)
+- [3. Service Definition](#3-service-definition)
+  - [3.1. Workload Reference](#31-workload-reference)
+    - [3.1.1. Reference Resolution](#311-reference-resolution)
+    - [3.1.2. Reference Scope](#312-reference-scope)
+    - [3.1.3. Builtin Reference Types](#313-builtin-reference-types)
+    - [3.1.4. Extensibility](#314-extensibility)
+- [4. Client and Server Behavior](#4-client-and-server-behavior)
+  - [4.1. Authenticating and Authorizing the Caller](#41-authenticating-and-authorizing-the-caller)
+  - [4.2. Remote Procedure Scope](#42-remote-procedure-scope)
+  - [4.3. Connection Lifetime](#43-connection-lifetime)
+  - [4.4. Stream Responses](#44-stream-responses)
+  - [4.5. Default Values and Redacted Information](#45-default-values-and-redacted-information)
+  - [4.6. Mandatory Fields](#46-mandatory-fields)
+  - [4.7. Federated Bundles](#47-federated-bundles)
+  - [4.8. Workload References and SVID Entitlements](#48-workload-references-and-svid-entitlements)
+  - [4.9. Workload Lifecycle](#49-workload-lifecycle)
+- [5. X.509-SVID Profile](#5-x509-svid-profile)
+  - [5.1. Profile Definition](#51-profile-definition)
+  - [5.2. Profile RPCs](#52-profile-rpcs)
+    - [5.2.1. SubscribeToX509SVID](#521-subscribetox509svid)
+    - [5.2.2. SubscribeToX509Bundles](#522-subscribetox509bundles)
+- [6. JWT-SVID Profile](#6-jwt-svid-profile)
+  - [6.1. Profile Definition](#61-profile-definition)
+  - [6.2. Profile RPCs](#62-profile-rpcs)
+    - [6.2.1. FetchJWTSVID](#621-fetchjwtsvid)
+    - [6.2.2. SubscribeToJWTBundles](#622-subscribetojwtbundles)
+- [7. WIT-SVID Profile](#7-wit-svid-profile)
+  - [7.1. Profile Definition](#71-profile-definition)
+  - [7.2. Profile RPCs](#72-profile-rpcs)
+    - [7.2.1. SubscribeToWITSVID](#721-subscribetowitsvid)
+    - [7.2.2. SubscribeToWITBundles](#722-subscribetowitbundles)
+- [8. Default Identity](#8-default-identity)
+- [Appendix A. Sample Implementation State Machines](#appendix-a-sample-implementation-state-machines)
+  - [Workload State Machine](#workload-state-machine)
+  - [Broker State Machine](#broker-state-machine)
+  - [SPIFFE Server State Machine](#spiffe-server-state-machine)
+<!-- tocstop -->
 
 ## 1. Introduction
 
@@ -72,24 +77,24 @@ The SPIFFE Broker API is defined by a Protocol Buffer (version 3) service defini
 
 Profiles are implemented as a group of related RPCs within a single `API` service in the `spiffe.broker` package.
 
-### 3.1 Workload Reference
+### 3.1. Workload Reference
 
 The SPIFFE Broker API requires a mechanism to identify the entity for which the server should issue an SVID. This reference system enables Brokers to request identity materials on behalf of specific entities while maintaining proper isolation and security boundaries.
 
 References fall into two broad categories:
 
-* **Local references** identify a running process co-located with the Broker (e.g., process ID). They are only meaningful in the local execution environment and have a process-like lifecycle.
-* **Object references** identify an addressable object in a control plane that represents an identity (e.g., a Kubernetes object). They are valid across the scope of that control plane (e.g., the cluster) and have a lifecycle tied to the object's existence in that control plane.
+- **Local references** identify a running process co-located with the Broker (e.g., process ID). They are only meaningful in the local execution environment and have a process-like lifecycle.
+- **Object references** identify an addressable object in a control plane that represents an identity (e.g., a Kubernetes object). They are valid across the scope of that control plane (e.g., the cluster) and have a lifecycle tied to the object's existence in that control plane.
 
 Throughout this specification, "workload" is used as a shorthand for the entity that the reference resolves to, regardless of whether that entity is a running process or a control-plane object.
 
 References MUST satisfy the following requirements:
 
-* Uniqueness: Each reference MUST uniquely identify a single entity within its applicable scope (the local node for local references; the relevant control plane for object references) at any given time
-* Scope: Local references MUST NOT be used across network boundaries or different nodes; object references MUST NOT be used across control planes (e.g., across Kubernetes clusters)
-* Dereferenceability: The server MUST be able to verify that the referenced entity exists and is accessible for identity operations
+- Uniqueness: Each reference MUST uniquely identify a single entity within its applicable scope (the local node for local references; the relevant control plane for object references) at any given time
+- Scope: Local references MUST NOT be used across network boundaries or different nodes; object references MUST NOT be used across control planes (e.g., across Kubernetes clusters)
+- Dereferenceability: The server MUST be able to verify that the referenced entity exists and is accessible for identity operations
 
-#### 3.1.1 Reference Resolution
+#### 3.1.1. Reference Resolution
 
 Each request message in the SPIFFE Broker API carries exactly one workload reference. Clients MUST provide a reference; servers MUST reject requests that lack one or whose reference type is not understood by the server.
 
@@ -97,19 +102,20 @@ References MUST be resolved on the server and the server MUST verify the existen
 
 Servers MUST NOT trust reference data provided by the client without independent verification. For example, when a client provides a PID reference, the server SHOULD independently verify the process exists and collect workload identity attributes through secure channels (e.g., /proc filesystem, container runtime APIs) rather than accepting client-provided attributes at face value.
 
-#### 3.1.2 Reference scope
+#### 3.1.2. Reference Scope
 
 Some references — such as the process ID — are only meaningful and discoverable on the local node. Clients MUST ensure that local references are not sent to remote Broker API servers, and deployments MUST ensure servers do not receive requests originating from outside the node they run on. This mitigates situations where a Broker requests credentials with a process ID from a different node, where that process ID is used by a different workload.
 
 Similar applies to the `KubernetesObjectReference`. It is only valid within the Kubernetes Control Plane that owns the referenced object and the Broker API can only be used for references within a single Control Plane.
 
-#### 3.1.3 Builtin Reference Types
+#### 3.1.3. Builtin Reference Types
 
 The specification currently defines two builtin workload reference types.
 
 **Process ID (PID) Reference**: Identifies a workload by its process identifier. The PID MUST be a positive integer. This reference type is universally supported across POSIX-compliant systems.
 
 Example:
+
 ```protobuf
 WorkloadReference {
   reference: Any {
@@ -134,6 +140,7 @@ The mapping from a Kubernetes object to a SPIFFE ID is implementation-defined; t
 Examples:
 
 Namespaced core resource (Pod) by name and UID:
+
 ```protobuf
 WorkloadReference {
   reference: Any {
@@ -149,6 +156,7 @@ WorkloadReference {
 
 Pod by UID only — the common case for Brokers that observe pod UIDs from the
 Kubernetes runtime but do not have the pod's namespaced name handy:
+
 ```protobuf
 WorkloadReference {
   reference: Any {
@@ -162,6 +170,7 @@ WorkloadReference {
 ```
 
 Namespaced non-core resource (Deployment) by namespaced name only:
+
 ```protobuf
 WorkloadReference {
   reference: Any {
@@ -176,6 +185,7 @@ WorkloadReference {
 
 Namespaced ServiceAccount by namespaced name (a common identity anchor for
 workloads in Kubernetes):
+
 ```protobuf
 WorkloadReference {
   reference: Any {
@@ -189,6 +199,7 @@ WorkloadReference {
 ```
 
 Namespaced custom resource (Flux Kustomization) by UID only:
+
 ```protobuf
 WorkloadReference {
   reference: Any {
@@ -202,6 +213,7 @@ WorkloadReference {
 ```
 
 Cluster-scoped core resource (Node) by name:
+
 ```protobuf
 WorkloadReference {
   reference: Any {
@@ -214,7 +226,7 @@ WorkloadReference {
 }
 ```
 
-#### 3.1.4 Extensibility
+#### 3.1.4. Extensibility
 
 The SPIFFE Broker API is designed to support additional reference types without modification to the protocol definition. The `WorkloadReference.reference` field uses `google.protobuf.Any`, allowing any message type to be packed and used as a reference.
 
@@ -224,7 +236,7 @@ Implementations extending the reference types SHOULD document their extensions, 
 
 ## 4. Client and Server Behavior
 
-### 4.1 Authenticating and authorizing the Caller
+### 4.1. Authenticating and Authorizing the Caller
 
 The SPIFFE Broker API makes use of the authentication and authorization at the [SPIFFE Broker Endpoint](./SPIFFE_Broker_Endpoint.md#5-authentication-and-authorization) to identify and authorize the caller.
 
@@ -234,19 +246,19 @@ Implementations MAY enforce more fine-grained access control by inspecting data 
 
 Because the [SPIFFE Broker Endpoint](./SPIFFE_Broker_Endpoint.md#3-transport) MAY be served over a TCP listen socket, the caller is not necessarily co-located with the implementation. Authorized brokers MAY therefore request SVIDs from outside the cluster or host on which the implementation runs, provided they satisfy the authentication and authorization requirements of the SPIFFE Broker Endpoint. Where this is not desired, an implementation can restrict such access either by differentiating on the SPIFFE ID of the broker as part of its authorization policy, or by limiting the endpoint to local accessibility, for instance by serving it over a Unix Domain Socket.
 
-### 4.2 Remote procedure scope
+### 4.2. Remote Procedure Scope
 
 Every invocation of a remote procedure (RPC) at the SPIFFE Broker API, including its request and responses (potentially multiple), are in context of a concrete workload. Clients are expected to invoke RPCs for each workload they represent individually and isolate them from each other accordingly. An X509 Bundle response, for instance, is only valid for the workload the request has referenced and MUST NOT be applied, visible or in any other way impact other workloads. Same applies to all other RPCs in the scope of the SPIFFE Broker API.
 
 If multiple workloads communicate with each other, and the client of the SPIFFE Broker API is involved, it MUST ensure that the corresponding certificates are accordingly separated. For instance, the SVID and bundle of the client is only used for client-side operations, and the SVID and bundle of the server is only used for server-side operations.
 
-### 4.3 Connection Lifetime
+### 4.3. Connection Lifetime
 
 Clients of the SPIFFE Broker API SHOULD maintain an open connection for as long as is reasonably possible, waiting on server response messages to be received on the stream. The connection may, at any time, be terminated by either the server or the client. In this case, the client SHOULD immediately establish a new connection. This helps ensure that the client and the workloads it represents retain the most up-to-date set of identity related materials. SPIFFE Broker API server implementers may assume this property, and by not receiving messages in a timely manner, the client may fall out-of-date, potentially impacting its availability.
 
 Compared to the SPIFFE Workload API, the connection between server and client can exist beyond the lifecycle of a workload the client represents. While the SPIFFE Workload API closes the connection, the SPIFFE Broker API only terminates a specific invocation of an RPC within it. The connection between server and client itself can remain open as it handles multiple invocations representing various workloads.
 
-### 4.4 Stream Responses
+### 4.4. Stream Responses
 
 The SPIFFE Broker API includes RPCs utilizing gRPC server-side streams in order to facilitate rapid propagation of updates, for instance changes to the bundles. This enables clients to loop over server responses, accepting updated responses as they occur.
 
@@ -256,21 +268,21 @@ The exact timing of server response messages is implementation-specific, and SHO
 
 Finally, implementers of SPIFFE Broker API servers should be careful about pushing updated response messages *too* rapidly. Some software may reload automatically upon receiving new information, potentially causing a period of unavailability should all instances reload at once. As a result, implementers may introduce some splay/jitter in the transmission of widespread updates. Likewise, Brokers SHOULD apply their own jitter when distributing updates out to multiple workloads.
 
-### 4.5 Default Values and Redacted Information
+### 4.5. Default Values and Redacted Information
 
 Clients and servers MUST implement the same default values behavior as described in section 4.4 of the [SPIFFE Workload API](./SPIFFE_Workload_API.md).
 
-### 4.6 Mandatory Fields
+### 4.6. Mandatory Fields
 
 Messages exchanged for the profile RPCs are comprised of both mandatory and optional fields. Servers receiving a message in which a mandatory field has a default value SHOULD respond with the "InvalidArgument" gRPC status code (see the [Error Codes](SPIFFE_Broker_Endpoint.md#6-error-codes) section in the SPIFFE Broker Endpoint specification for more information). Clients receiving a message in which a mandatory field has a default value SHOULD report an error and discard the message.
 
-### 4.7 Federated Bundles
+### 4.7. Federated Bundles
 
 Response messages of the SPIFFE Broker API contain federated bundles. The usage and expected client behavior MUST be the same as described in section 4.6 of the [SPIFFE Workload API](./SPIFFE_Workload_API.md).
 
 It is important to highlight that bundles MUST only be used in the context of the workload that was referenced in the corresponding request as described in [Section 4.2 Remote Procedure Scope](#42-remote-procedure-scope) and [Section 4.4 Stream Responses](#44-stream-responses) of this specification.
 
-### 4.8 Workload References and SVID entitlements
+### 4.8. Workload References and SVID Entitlements
 
 Implementations MUST validate that the workload reference points to an existing, accessible workload before processing any identity requests. The server MUST return appropriate gRPC status codes to indicate different failure conditions:
 
@@ -281,13 +293,14 @@ Implementations MUST validate that the workload reference points to an existing,
 | The referenced workload exists but is not entitled to receive an SVID or bundle | PermissionDenied | WORKLOAD_NOT_ENTITLED |
 
 Servers SHOULD include `google.rpc.ErrorInfo` details with the error response containing:
+
 - `reason`: One of the error reasons specified in the table above
 - `domain`: "spiffe.io"
 - `metadata`: Optional contextual information such as the PID value or other debugging details
 
 Clients MAY inspect ErrorInfo details for structured error information but MUST handle cases where only the status code is available.
 
-### 4.9 Workload Lifecycle
+### 4.9. Workload Lifecycle
 
 Server and client MUST ensure that no operations are performed beyond the lifetime of the workload in a timely manner. Once the workload has stopped, the server MUST stop sending responses for that workload, and the client MUST drop all data it received for the workload, removing it from file systems or other locations where it may have been stored.
 
@@ -297,7 +310,7 @@ What constitutes "stopped" depends on the reference type. For local references (
 
 The X.509-SVID Profile of the SPIFFE Broker API provides a set of gRPC methods which can be used by Brokers to retrieve [X.509-SVIDs](X509-SVID.md) and their related trust bundles on behalf of workloads. This profile outlines the signature of these methods, as well as related client and server behavior.
 
-### 5.1 Profile Definition
+### 5.1. Profile Definition
 
 The X.509-SVID Profile RPCs and associated messages are defined below. For the complete Broker API service definition, see [brokerapi.proto](brokerapi.proto).
 
@@ -402,9 +415,9 @@ message SubscribeToX509BundlesResponse {
 }
 ```
 
-### 5.2 Profile RPCs
+### 5.2. Profile RPCs
 
-#### 5.2.1 SubscribeToX509SVID
+#### 5.2.1. SubscribeToX509SVID
 
 The `SubscribeToX509SVID` RPC enables Brokers to retrieve X509-SVIDs and X.509 bundles on behalf of a referenced workload via a streaming response. The returned materials are workload-specific and MUST only be used for operations involving that particular workload. Brokers MUST NOT use these SVIDs or bundles for any other workload or purpose.
 
@@ -418,7 +431,7 @@ If the referenced workload does not exist or is not entitled to receive any X509
 
 As mentioned in [Stream Responses](#44-stream-responses), each `SubscribeToX509SVIDResponse` message returned on the `SubscribeToX509SVID` stream contains the complete set of authorized SVIDs and bundles of the workload at that point in time. As such, if the server redacts SVIDs from a subsequent response that was in context of the referenced workload the Broker SHOULD cease using the redacted SVIDs. This includes situations where the server returns a `PermissionDenied`, in which case the Broker is expected to drop all previously received SVIDs and bundles **for the referenced workload only**. SVIDs and bundles held on behalf of other workloads are not affected, see [Section 4.2 Remote procedure scope](#42-remote-procedure-scope).
 
-#### 5.2.2 SubscribeToX509Bundles
+#### 5.2.2. SubscribeToX509Bundles
 
 The `SubscribeToX509Bundles` RPC streams back X.509 bundles for the workload to the Broker. These bundles MUST only be used to authenticate X509-SVIDs and MUST only be used for operations involving the referenced workload. They MUST not be used for any other workload.
 
@@ -434,7 +447,7 @@ As mentioned in [Stream Responses](#44-stream-responses), each `SubscribeToX509B
 
 The JWT-SVID Profile of the SPIFFE Broker API provides a set of gRPC methods which can be used by a Broker to retrieve JWT-SVIDs and their related trust bundles on behalf of workloads. This profile outlines the signature of these methods, as well as related client and server behavior.
 
-### 6.1 Profile Definition
+### 6.1. Profile Definition
 
 The JWT-SVID Profile RPCs and associated messages are defined below. For the complete Broker API service definition, see [brokerapi.proto](brokerapi.proto).
 
@@ -521,9 +534,9 @@ message SubscribeToJWTBundlesResponse {
 }
 ```
 
-### 6.2 Profile RPCs
+### 6.2. Profile RPCs
 
-#### 6.2.1 FetchJWTSVID
+#### 6.2.1. FetchJWTSVID
 
 The `FetchJWTSVID` RPC allows a Broker to request one or more short-lived JWT-SVIDs with a specific audience for a workload.
 
@@ -535,7 +548,7 @@ All fields in the `JWTSVID` message are mandatory, with the exception of the `hi
 
 If the referenced workload does not exist or is not entitled to receive any JWT-SVIDs, then the server MUST respond with an appropriate gRPC status code as specified in [Section 4.8](#48-workload-references-and-svid-entitlements). Under such a case, the Broker MAY attempt to reconnect with another call to the `FetchJWTSVID` RPC after a backoff.
 
-#### 6.2.2 SubscribeToJWTBundles
+#### 6.2.2. SubscribeToJWTBundles
 
 The `SubscribeToJWTBundles` RPC streams back JWT bundles for the workload to the Broker. These bundles MUST only be used to authenticate JWT-SVIDs and MUST only be used for operations involving the referenced workload. They MUST NOT be used for any other workload.
 
@@ -555,7 +568,7 @@ The WIT-SVID Profile of the SPIFFE Broker API provides a set of gRPC methods whi
 
 Unlike the X.509-SVID and JWT-SVID profiles, implementation of the WIT-SVID Profile is optional. Where a server does not support the WIT-SVID Profile, calls to all RPCs defined by the WIT-SVID Profile MUST return the "Unimplemented" gRPC status code. If the Broker receives an "Unimplemented" status code calling a WIT-SVID Profile RPC, it SHOULD NOT attempt to reconnect to the server using the WIT-SVID Profile.
 
-### 7.1 Profile Definition
+### 7.1. Profile Definition
 
 The WIT-SVID Profile RPCs and associated messages are defined below. For the complete Broker API service definition, see [brokerapi.proto](brokerapi.proto).
 
@@ -642,9 +655,9 @@ message SubscribeToWITBundlesResponse {
 }
 ```
 
-### 7.2 Profile RPCs
+### 7.2. Profile RPCs
 
-#### 7.2.1 SubscribeToWITSVID
+#### 7.2.1. SubscribeToWITSVID
 
 The `SubscribeToWITSVID` RPC enables Brokers to retrieve WIT-SVIDs and their private keys on behalf of a referenced workload via a streaming response. The returned materials are workload-specific and MUST only be used for operations involving that particular workload. Brokers MUST NOT use these SVIDs for any other workload or purpose.
 
@@ -658,7 +671,7 @@ If the referenced workload does not exist or is not entitled to receive any WIT-
 
 As mentioned in [Stream Responses](#44-stream-responses), each `SubscribeToWITSVIDResponse` message returned on the `SubscribeToWITSVID` stream contains the complete set of authorized SVIDs of the workload at that point in time. As such, if the server redacts SVIDs from a subsequent response that was in context of the referenced workload the Broker SHOULD cease using the redacted SVIDs. This includes situations where the server returns a `PermissionDenied`, in which case the Broker is expected to drop all previously received SVIDs **for the referenced workload only**; SVIDs held on behalf of other workloads MUST NOT be affected (see [Section 4.2 Remote procedure scope](#42-remote-procedure-scope)).
 
-#### 7.2.2 SubscribeToWITBundles
+#### 7.2.2. SubscribeToWITBundles
 
 The `SubscribeToWITBundles` RPC streams back WIT bundles for the workload to the Broker. These bundles MUST only be used to authenticate WIT-SVIDs and MUST only be used for operations involving the referenced workload. They MUST NOT be used for any other workload.
 
