@@ -2,7 +2,7 @@
 
 > **Stability: Incubating** - see [STABILITY.md](STABILITY.md).
 
-## Status of this Memo
+## Status of This Memo
 
 This document specifies an identity endpoint standard for the internet community, and requests discussion and suggestions for improvements. Distribution of this document is unlimited.
 
@@ -12,14 +12,16 @@ The SPIFFE Broker Endpoint is a dedicated endpoint for trusted infrastructure co
 
 ## Table of Contents
 
-1\. [Introduction](#1-introduction)  
-2\. [Accessibility](#2-accessibility)  
-3\. [Transport](#3-transport)  
-3.1. [Transport Security](#31-transport-security)  
-4\. [Locating the Endpoint](#4-locating-the-endpoint)  
-5\. [Authentication and Authorization](#5-authentication-and-authorization)  
-6\. [Error Codes](#6-error-codes)  
-7\. [Extensibility and Services Rendered](#7-extensibility-and-services-rendered)  
+<!-- toc -->
+- [1. Introduction](#1-introduction)
+- [2. Accessibility](#2-accessibility)
+- [3. Transport](#3-transport)
+  - [3.1. Transport Security](#31-transport-security)
+- [4. Locating the Endpoint](#4-locating-the-endpoint)
+- [5. Authentication and Authorization](#5-authentication-and-authorization)
+- [6. Error Codes](#6-error-codes)
+- [7. Extensibility and Services Rendered](#7-extensibility-and-services-rendered)
+<!-- tocstop -->
 
 ## 1. Introduction
 
@@ -34,6 +36,7 @@ Since this has been introduced, the pattern has evolved to locate the proxy from
 Another use case for the broker is a node agent placed in front of other, potentially multiple, node agents and routing requests. This can be for functional and non-functional reasons.
 
 The following diagram illustrates the different endpoints and their audiences.
+
 ```mermaid
 flowchart TD
     Workload
@@ -59,7 +62,7 @@ The SPIFFE Broker Endpoint MUST be served over gRPC, and compliant clients MUST 
 
 As a hardening measure against [Server Side Request Forgery](https://www.owasp.org/index.php/Server_Side_Request_Forgery) (SSRF) attacks, every client request to the SPIFFE Broker Endpoint MUST include the static gRPC metadata key `broker.spiffe.io` with a value of `true` (case sensitive). Requests not including this metadata key/value MUST be rejected by the SPIFFE Broker Endpoint (see the [Error Codes](#6-error-codes) section for more information). This prevents an attacker from exploiting an SSRF vulnerability to access the SPIFFE Broker Endpoint unless the vulnerability also gives the attacker control over outgoing gRPC metadata.
 
-### 3.1 Transport Security
+### 3.1. Transport Security
 
 The SPIFFE Broker Endpoint requires transport security in the form of mutual TLS. Compared to the SPIFFE Workload Endpoint the broker and the implementation are expected to have a previously established root of trust in the form of SPIFFE bundles and X509-SVIDs. Effectively, this means that both parties need to make use of the SPIFFE Workload API as workloads first, before serving or connecting to the SPIFFE Broker Endpoint. Please see the [Authentication and Authorization](#5-authentication-and-authorization) section for more information.
 

@@ -1,25 +1,28 @@
 # SPIFFE Specification Stability
 
 ## Table of Contents
-1\. [What this is](#1-what-this-is)  
-2\. [Stability levels](#2-stability-levels)  
-2.1. [Proposed](#21-proposed)  
-2.2. [Experimental](#22-experimental)  
-2.3. [Incubating](#23-incubating)  
-2.4. [Stable](#24-stable)  
-3\. [Marking stability](#3-marking-stability)  
-3.1. [Marking part of a specification](#31-marking-part-of-a-specification)  
 
-## 1. What this is
+<!-- toc -->
+- [1. What This Is](#1-what-this-is)
+- [2. Stability Levels](#2-stability-levels)
+  - [2.1. Proposed](#21-proposed)
+  - [2.2. Experimental](#22-experimental)
+  - [2.3. Incubating](#23-incubating)
+  - [2.4. Stable](#24-stable)
+- [3. Marking Stability](#3-marking-stability)
+  - [3.1. Marking Part of a Specification](#31-marking-part-of-a-specification)
+<!-- tocstop -->
+
+## 1. What This Is
 
 This document defines stability levels for SPIFFE *specifications* and the
 process for moving a specification between them.
 
-This is distinct from [MATURITY.md](/MATURITY.md), which describes the maturity
+This is distinct from [MATURITY.md](../MATURITY.md), which describes the maturity
 of SPIFFE *software projects* (e.g. SPIRE). This document (STABILITY.md) is
 only concerned with the stability of specifications.
 
-## 2. Stability levels
+## 2. Stability Levels
 
 - **Proposed**
   - *Breaking-change contract:* anything may change or be removed at any time, without notice.
@@ -59,7 +62,7 @@ and collect proof-of-concept implementations before committing to a design.
 Whether a specification should utilize the Experimental level is at the
 discretion of the SPIFFE maintainers.
 
-There is no formal compatibility guarantee for Experimental specifications and 
+There is no formal compatibility guarantee for Experimental specifications and
 an Experimental specification may be changed or removed at any time.
 
 ### 2.3. Incubating
@@ -102,10 +105,10 @@ widely deployed.
 ### 2.4. Stable
 
 A specification is promoted from Incubating to **Stable** by a pull request that
-updates its banner, approved by two maintainers. 
+updates its banner, approved by two maintainers.
 
 Promotion is ultimately at the behest of the maintainers. It is not gated on
-any fixed criteria, however, the maintainers should be satisfied that it is 
+any fixed criteria, however, the maintainers should be satisfied that it is
 unlikely that any significant or breaking changes will be required in the
 future.
 
@@ -120,19 +123,21 @@ resolving critical security issues. A Stable specification cannot be demoted
 back to Incubating, but may be extended in a non-breaking way with new sections
 or profiles marked Incubating.
 
-## 3. Marking stability
+## 3. Marking Stability
 
 A specification declares its level with a banner immediately beneath the title,
-above the existing "Status of this Memo" section. Use the variant matching the
+above the existing "Status of This Memo" section. Use the variant matching the
 level:
 
+```markdown
 > **Stability: Experimental** - see [STABILITY.md](STABILITY.md).
 
 > **Stability: Incubating** - see [STABILITY.md](STABILITY.md).
 
 > **Stability: Stable** - see [STABILITY.md](STABILITY.md).
+```
 
-### 3.1. Marking part of a specification
+### 3.1. Marking Part of a Specification
 
 A section inherits the stability of the document it sits in unless it carries
 its own marker. This lets a mature specification grow a less-baked addition

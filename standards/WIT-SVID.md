@@ -2,12 +2,13 @@
 
 > **Stability: Incubating** - see [STABILITY.md](STABILITY.md).
 
-## Status of this Memo
+## Status of This Memo
 
 This document specifies an identity document standard for the internet community, and requests discussion and suggestions for improvements. Distribution of this document is unlimited.
 
 ## Table of Contents
 
+<!-- toc -->
 - [1. Introduction](#1-introduction)
 - [2. JOSE Header](#2-jose-header)
   - [2.1. Key ID - `kid`](#21-key-id---kid)
@@ -26,16 +27,17 @@ This document specifies an identity document standard for the internet community
 - [4. Token Issuance and Validation](#4-token-issuance-and-validation)
 - [5. Token Presentation](#5-token-presentation)
 - [6. Representation in the SPIFFE Bundle](#6-representation-in-the-spiffe-bundle)
-  - [6.1 Publishing SPIFFE Bundle Elements](#61-publishing-spiffe-bundle-elements)
-  - [6.2 Consuming SPIFFE Bundle Elements](#62-consuming-spiffe-bundle-elements)
+  - [6.1. Publishing SPIFFE Bundle Elements](#61-publishing-spiffe-bundle-elements)
+  - [6.2. Consuming SPIFFE Bundle Elements](#62-consuming-spiffe-bundle-elements)
 - [7. Security Considerations](#7-security-considerations)
-  - [7.1 Mandatory Proof of Possession](#71-mandatory-proof-of-possession)
-  - [7.2 Proof of Possession and Mitigation of Tampering and Replay](#72-proof-of-possession-and-mitigation-of-tampering-and-replay)
-  - [7.3 Transport Security](#73-transport-security)
+  - [7.1. Mandatory Proof of Possession](#71-mandatory-proof-of-possession)
+  - [7.2. Proof of Possession and Mitigation of Tampering and Replay](#72-proof-of-possession-and-mitigation-of-tampering-and-replay)
+  - [7.3. Transport Security](#73-transport-security)
 - [Appendix A. Example WIT-SVID](#appendix-a-example-wit-svid)
 - [Appendix B. Comparing WIMSE WIT with SPIFFE WIT-SVID](#appendix-b-comparing-wimse-wit-with-spiffe-wit-svid)
 - [Appendix C. Comparing the JWT-SVID and WIT-SVID](#appendix-c-comparing-the-jwt-svid-and-wit-svid)
 - [Appendix D. Comparing the X509-SVID and WIT-SVID](#appendix-d-comparing-the-x509-svid-and-wit-svid)
+<!-- tocstop -->
 
 ## 1. Introduction
 
@@ -47,7 +49,7 @@ As the WIT-SVID is a sub-profiling of the WIMSE WIT, all WIT-SVIDs are WIMSE WIT
 
 WIT-SVIDs are [JSON Web Tokens (JWT)][6] encoded using [JSON Web Signature (JWS)][2] compact serialization.
 
-### 2. JOSE Header
+## 2. JOSE Header
 
 This section describes the JOSE header parameters that are defined for the WIT-SVID.
 
@@ -100,7 +102,7 @@ Implementations SHOULD NOT provide additional header parameters not specified by
 
 Validators SHOULD ignore unknown header parameters except where those header parameters are specified by the `crit` header parameter as per the [JSON Web Signature][2] document.
 
-### 3. Claims
+## 3. Claims
 
 This section describes the claims that are defined for the WIT-SVID.
 
@@ -238,7 +240,7 @@ Implementors MAY choose to use an alternative protocol for the presentation of t
 
 This section describes how the WIT-SVID signing keys are published to and consumed from a SPIFFE bundle. Please see the [SPIFFE Trust Domain and Bundle](SPIFFE_Trust_Domain_and_Bundle.md) specification for more information about SPIFFE bundles.
 
-### 6.1 Publishing SPIFFE Bundle Elements
+### 6.1. Publishing SPIFFE Bundle Elements
 
 WIT-SVID signing keys for a given trust domain are represented in the SPIFFE bundle as [RFC 7517][3]-compliant JWK entries, one entry per signing key.
 
@@ -246,13 +248,13 @@ The `use` parameter of the JWK entry MUST be set to `wit-svid`.
 
 The `kid` parameter of each JWK entry must be set. The value of the `kid` parameter MUST be unique within the scope of the SPIFFE bundle. No other JWK, whether for JWT-SVID or WIT-SVID, may have the same value.
 
-### 6.2 Consuming SPIFFE Bundle Elements
+### 6.2. Consuming SPIFFE Bundle Elements
 
 SPIFFE bundles may contain JWK entries for many different SVID types. Implementations MUST extract the WIT-SVID specification keys before using them for validation purposes. Entries representing WIT-SVID signing keys can be identified by the value of their `use` parameter, which MUST be `wit-svid`. If there are no entries with the `wit-svid` use parameter, then the trust domain that the bundle represents does not support WIT-SVID.
 
 ## 7. Security Considerations
 
-### 7.1 Mandatory Proof of Possession
+### 7.1. Mandatory Proof of Possession
 
 The WIT-SVID MUST NOT be used as a bearer token and MUST be presented with a proof of possession of the key-pair within the `cnf` claim.
 
@@ -260,7 +262,7 @@ Similarly, the WIT-SVID MUST NOT be accepted without appropriate proof of posses
 
 Implementors should take care to ensure that the WIT-SVID will not be accepted by validators that may be expecting a JWT-SVID or JWT (e.g. OIDC Workload Identity Federation). For this reason, the WIT-SVID MUST NOT be presented within the HTTP `Authorization` header.
 
-### 7.2 Proof of Possession and Mitigation of Tampering and Replay
+### 7.2. Proof of Possession and Mitigation of Tampering and Replay
 
 When choosing a proof of possession mechanism, consider how the characteristics of the mechanism will mitigate the impact of an attacker intercepting the WIT-SVID, proof of possession and potentially the request itself. There are broadly two scenarios to consider:
 
@@ -271,13 +273,13 @@ A key characteristic to consider is how tightly scoped the proof of possession i
 
 A tightly scoped proof of possession limits the extent to which an attacker can tamper with the intentions of the request and limits the actions an attacker can take when replaying. A loosely scoped proof of possession (e.g. one that is only scoped to the intended recipient) would allow an attacker to perform a wide range of actions. A good proof of possession would be scoped to a specific action with a specific set of parameters.
 
-The scope of a proof of possession must be understood and enforced by the recipient to be of any value. If the sender includes a trait of the request within a proof of possesion but the recipient does not validate this against the received request, then it has served no purpose.
+The scope of a proof of possession must be understood and enforced by the recipient to be of any value. If the sender includes a trait of the request within a proof of possession but the recipient does not validate this against the received request, then it has served no purpose.
 
 Additionally, the lifespan of a Proof of Possession MUST be limited and SHOULD be limited to the shortest period necessary to serve its intended purpose. This reduces the window in which the PoP can be replayed by an attacker. In ideal circumstances, the lifespan could feasibly be set to a small number of seconds, however the lower bound of this value may be constrained by factors such as clock skew and network latency.
 
-Recipients MAY choose to prevent replay by only permitting a distinct proof of possession to be used at most once. This may be implemented by recording some unique identifier of the proof of possesion (e.g. in the case of the WIMSE WPT, its `jti` claim). This requires a degree of coordination between the sender and the recipient as the sender must be aware that it can only use a proof of possession once. This also introduces complexity for the recipient as they must maintain a cache of previously seen PoPs until they have expired.
+Recipients MAY choose to prevent replay by only permitting a distinct proof of possession to be used at most once. This may be implemented by recording some unique identifier of the proof of possession (e.g. in the case of the WIMSE WPT, its `jti` claim). This requires a degree of coordination between the sender and the recipient as the sender must be aware that it can only use a proof of possession once. This also introduces complexity for the recipient as they must maintain a cache of previously seen PoPs until they have expired.
 
-### 7.3 Transport Security
+### 7.3. Transport Security
 
 The WIT-SVID and corresponding proof of possession MUST be transmitted over a secure channel (e.g. server authenticated TLS).
 
@@ -375,7 +377,7 @@ This appendix explores the differences between the X509-SVID and WIT-SVID from a
 
 Whilst at first glance the X509-SVID and WIT-SVID may be quite visually distinct, they share a number of common traits:
 
-- Both contain a public key belonging to the workload and when authenticating using the SVID, the workload must demonstrate possession using the corresponding private key. The possession of the X509-SVID or the WIT-SVID alone is not enough to authenticate using it and because of this, they do not need to be treated as "sensitive" values.  The proof of possession of the private key is used with both, albeit implemented at different layers (TLS vs application).
+- Both contain a public key belonging to the workload and when authenticating using the SVID, the workload must demonstrate possession using the corresponding private key. The possession of the X509-SVID or the WIT-SVID alone is not enough to authenticate using it and because of this, they do not need to be treated as "sensitive" values. The proof of possession of the private key is used with both, albeit implemented at different layers (TLS vs application).
 - Both are likely to have lifespans of comparable lengths (e.g. minutes to hours).
 - Both are cryptographically signed by an issuer and a validator uses this signature to ensure that it is a legitimate credential and has not been tampered with.
 

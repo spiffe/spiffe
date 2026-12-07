@@ -1,0 +1,16 @@
+[global]
+include = ["standards/**/*.md"]
+disable = ["MD013"]
+
+[MD004]
+style = "dash"
+
+[MD063]
+enabled = true
+style = "title-case"
+ignore-words = ["At"]
+
+[MD073]
+enabled = true
+min-level = 2
+max-level = 5
