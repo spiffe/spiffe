@@ -1,0 +1,9 @@
+[files]
+extend-exclude = ["*", "!*/", "!*.md", "ssc/elections/"]
+
+[default]
+# Example key IDs are base64url, which typos splits into words.
+extend-ignore-re = ['"kid": "[A-Za-z0-9_-]+"']
+
+[default.extend-words]
+HPE = "HPE"
