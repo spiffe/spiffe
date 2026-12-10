@@ -31,6 +31,7 @@ Brokers are trusted infrastructure components that can act on-behalf-of workload
   - [4.7. Federated Bundles](#47-federated-bundles)
   - [4.8. Workload References and SVID Entitlements](#48-workload-references-and-svid-entitlements)
   - [4.9. Workload Lifecycle](#49-workload-lifecycle)
+  - [4.10. Signature Algorithm Preference](#410-signature-algorithm-preference)
 - [5. X.509-SVID Profile](#5-x509-svid-profile)
   - [5.1. Profile Definition](#51-profile-definition)
   - [5.2. Profile RPCs](#52-profile-rpcs)
@@ -306,6 +307,10 @@ Server and client MUST ensure that no operations are performed beyond the lifeti
 
 What constitutes "stopped" depends on the reference type. For local references (such as a process ID), the workload is considered stopped when the underlying process terminates. For object references (such as a `KubernetesObjectReference`), the workload is considered stopped when the referenced object no longer exists in the control plane, or — when the reference pinned a UID alongside a name — when the object resolved by name no longer matches the pinned UID.
 
+### 4.10. Signature Algorithm Preference
+
+SVID request messages carry an optional `preferred_signature_algorithm` field, through which a Broker can hint which family of algorithms the issuer should use to sign SVIDs for the referenced workload. Its values, semantics, and server behavior are as defined in [Section 4.7](SPIFFE_Workload_API.md#47-signature-algorithm-preference) of the SPIFFE Workload API specification.
+
 ## 5. X.509-SVID Profile
 
 The X.509-SVID Profile of the SPIFFE Broker API provides a set of gRPC methods which can be used by Brokers to retrieve [X.509-SVIDs](X509-SVID.md) and their related trust bundles on behalf of workloads. This profile outlines the signature of these methods, as well as related client and server behavior.
@@ -353,6 +358,9 @@ message WorkloadPIDReference {
 message SubscribeToX509SVIDRequest {
     // Required. The reference identifying the workload.
     WorkloadReference reference = 1;
+
+    // Optional. Preferred issuer signature algorithm.
+    string preferred_signature_algorithm = 2;
 }
 
 // The SubscribeToX509SVIDResponse message carries X.509-SVIDs and related information,
@@ -421,7 +429,7 @@ message SubscribeToX509BundlesResponse {
 
 The `SubscribeToX509SVID` RPC enables Brokers to retrieve X509-SVIDs and X.509 bundles on behalf of a referenced workload via a streaming response. The returned materials are workload-specific and MUST only be used for operations involving that particular workload. Brokers MUST NOT use these SVIDs or bundles for any other workload or purpose.
 
-The `SubscribeToX509SVIDRequest` request message contains a mandatory workload reference.
+The `SubscribeToX509SVIDRequest` request message contains a mandatory workload reference. The `preferred_signature_algorithm` field is optional, as described in [Section 4.10](#410-signature-algorithm-preference).
 
 The `SubscribeToX509SVIDResponse` response consists of a mandatory `svids` field, which MUST contain one or more `X509SVID` messages (one for each identity granted to the client, on-behalf of the workload). The `federated_bundles` field is optional.
 
@@ -497,6 +505,9 @@ message FetchJWTSVIDRequest {
     // Optional. The requested SPIFFE ID for the JWT-SVID. If unset, all
     // JWT-SVIDs to which the workload is entitled are requested.
     string spiffe_id = 3;
+
+    // Optional. Preferred issuer signature algorithm.
+    string preferred_signature_algorithm = 4;
 }
 
 // The FetchJWTSVIDResponse message conveys JWT-SVIDs.
@@ -540,7 +551,7 @@ message SubscribeToJWTBundlesResponse {
 
 The `FetchJWTSVID` RPC allows a Broker to request one or more short-lived JWT-SVIDs with a specific audience for a workload.
 
-The `FetchJWTSVIDRequest` request message contains a mandatory workload reference. It also contains a mandatory `audience` field, which MUST contain the values to embed in the audience claim of the returned JWT-SVIDs. The `spiffe_id` field is optional, and is used to request a JWT-SVID for a specific SPIFFE ID. If unspecified, the server MUST return JWT-SVIDs for all identities authorized for the workload.
+The `FetchJWTSVIDRequest` request message contains a mandatory workload reference. It also contains a mandatory `audience` field, which MUST contain the values to embed in the audience claim of the returned JWT-SVIDs. The `spiffe_id` field is optional, and is used to request a JWT-SVID for a specific SPIFFE ID. If unspecified, the server MUST return JWT-SVIDs for all identities authorized for the workload. The `preferred_signature_algorithm` field is optional, as described in [Section 4.10](#410-signature-algorithm-preference).
 
 The `FetchJWTSVIDResponse` response message consists of a mandatory `svids` field, which MUST contain one or more `JWTSVID` messages.
 
@@ -612,6 +623,9 @@ message SubscribeToWITSVIDRequest {
     // Optional. The requested SPIFFE ID for the WIT-SVID. If unset, all
     // WIT-SVIDs to which the workload is entitled are requested.
     string spiffe_id = 2;
+
+    // Optional. Preferred issuer signature algorithm.
+    string preferred_signature_algorithm = 3;
 }
 
 // The SubscribeToWITSVIDResponse message carries WIT-SVIDs.
@@ -661,7 +675,7 @@ message SubscribeToWITBundlesResponse {
 
 The `SubscribeToWITSVID` RPC enables Brokers to retrieve WIT-SVIDs and their private keys on behalf of a referenced workload via a streaming response. The returned materials are workload-specific and MUST only be used for operations involving that particular workload. Brokers MUST NOT use these SVIDs for any other workload or purpose.
 
-The `SubscribeToWITSVIDRequest` request message contains a mandatory workload reference. The `spiffe_id` field is optional, and is used to request a WIT-SVID for a specific SPIFFE ID. If unspecified, the server MUST return WIT-SVIDs for all identities authorized for the workload.
+The `SubscribeToWITSVIDRequest` request message contains a mandatory workload reference. The `spiffe_id` field is optional, and is used to request a WIT-SVID for a specific SPIFFE ID. If unspecified, the server MUST return WIT-SVIDs for all identities authorized for the workload. The `preferred_signature_algorithm` field is optional, as described in [Section 4.10](#410-signature-algorithm-preference).
 
 The `SubscribeToWITSVIDResponse` response consists of a mandatory `svids` field, which MUST contain one or more `WITSVID` messages (one for each identity granted to the client, on behalf of the workload).
 

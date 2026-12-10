@@ -23,6 +23,7 @@ Portable and interoperable cryptographic identity for networked workloads is per
   - [4.4. Default Values and Redacted Information](#44-default-values-and-redacted-information)
   - [4.5. Mandatory Fields](#45-mandatory-fields)
   - [4.6. Federated Bundles](#46-federated-bundles)
+  - [4.7. Signature Algorithm Preference](#47-signature-algorithm-preference)
 - [5. X.509-SVID Profile](#5-x509-svid-profile)
   - [5.1. Profile Definition](#51-profile-definition)
   - [5.2. Profile RPCs](#52-profile-rpcs)
@@ -112,6 +113,36 @@ Various RPCs defined in this specification can return trust bundles for foreign 
 
 When authenticating a client, the authenticator chooses the bundle representing the client’s presented trust domain for validation. Similarly, when authenticating a server, the client uses the bundle representing the server’s trust domain. If no matching bundle is present for the SVID in use, then the peer is untrusted. This approach is required in order to account for the lack of widespread support for SAN URI Name Constraints in common X.509 libraries. Please see [Section 4.2](X509-SVID.md#42-name-constraints) of the X509-SVID specification for more information.
 
+### 4.7. Signature Algorithm Preference
+
+SVID request messages carry an optional `preferred_signature_algorithm` field. It lets clients hint which family of algorithms the issuer should use to sign the returned SVIDs, so that relying parties with limited algorithm support can validate them. The field does not affect the SVID's own key pair.
+
+The value MUST be one of the following family tokens. Values are case-sensitive. Future versions of this specification may define additional values, such as individual algorithm names.
+
+Family Token | Algorithms
+-------------|-----------------------------
+`ecdsa`      | ES256, ES384, ES512
+`rsa-pss`    | PS256, PS384, PS512
+`rsa-pkcs1`  | RS256, RS384, RS512
+`mldsa`      | ML-DSA-44, ML-DSA-65, ML-DSA-87
+
+Algorithm names are those of the supported `alg` tables in the [JWT-SVID](JWT-SVID.md#21-algorithm) and [WIT-SVID](WIT-SVID.md#23-algorithm---alg) specifications. A family covers only those of its algorithms that are supported by the requested SVID type.
+
+For X.509-SVIDs, algorithm names map to X.509 signature algorithms as follows:
+
+Algorithm | X.509 Signature Algorithm
+----------|--------------------------
+RS256, RS384, RS512 | `sha256WithRSAEncryption`, `sha384WithRSAEncryption`, `sha512WithRSAEncryption`
+PS256, PS384, PS512 | `id-RSASSA-PSS` with SHA-256, SHA-384, SHA-512 and MGF1 with the same hash
+ES256, ES384, ES512 | `ecdsa-with-SHA256`, `ecdsa-with-SHA384`, `ecdsa-with-SHA512` with a P-256, P-384, P-521 signing key respectively
+ML-DSA-44, ML-DSA-65, ML-DSA-87 | `id-ml-dsa-44`, `id-ml-dsa-65`, `id-ml-dsa-87` ([RFC 9881](https://www.rfc-editor.org/rfc/rfc9881))
+
+Servers SHOULD sign with an algorithm from the requested family when an active signing key for it is available; when more than one is available, the choice among them is left to the server. For X.509-SVIDs the preference applies to the signature on the leaf certificate, and servers SHOULD also prefer a chain whose intermediate certificates are signed with an algorithm from the requested family.
+
+The field is advisory. Servers MUST ignore unknown values, and MUST NOT fail a request solely because the preference cannot be satisfied; in that case, and when the field is empty, the server uses its default algorithm. The preference never permits an algorithm the server would not otherwise use. Clients can determine the algorithm in use by inspecting the returned SVID.
+
+For streaming RPCs, the preference applies for the lifetime of the stream, including to SVIDs issued on rotation. Clients wishing to change it MUST open a new stream.
+
 ## 5. X.509-SVID Profile
 
 The X.509-SVID Profile of the SPIFFE Workload API provides a set of gRPC methods which can be used by workloads to retrieve [X.509-SVIDs](X509-SVID.md) and their related trust bundles. This profile outlines the signature of these methods, as well as related client and server behavior.
@@ -143,8 +174,10 @@ service SpiffeWorkloadAPI {
 
 
 // The X509SVIDRequest message conveys parameters for requesting an X.509-SVID.
-// There are currently no such parameters.
-message X509SVIDRequest {  }
+message X509SVIDRequest {
+    // Optional. Preferred issuer signature algorithm.
+    string preferred_signature_algorithm = 1;
+}
 
 // The X509SVIDResponse message carries X.509-SVIDs and related information,
 // including a set of global CRLs and a list of bundles the workload may use
@@ -210,7 +243,7 @@ message X509BundlesResponse {
 
 The `FetchX509SVID` RPC streams back X509-SVIDs, and X.509 bundles for both the trust domain in which the server resides and foreign trust domains. These bundles MUST only be used to authenticate X509-SVIDs.
 
-The `X509SVIDRequest` request message is currently empty and is a placeholder for future expansion.
+The `X509SVIDRequest` request message has a single optional `preferred_signature_algorithm` field, as described in [Signature Algorithm Preference](#47-signature-algorithm-preference).
 
 The `X509SVIDResponse` response consists of a mandatory `svids` field, which MUST contain one or more `X509SVID` messages (one for each identity granted to the client). The `crl` and `federated_bundles` fields are optional.
 
@@ -270,6 +303,9 @@ message JWTSVIDRequest {
     // Optional. The requested SPIFFE ID for the JWT-SVID. If unset, JWT-SVIDs
     // for all identities the workload is entitled to are returned.
     string spiffe_id = 2;
+
+    // Optional. Preferred issuer signature algorithm.
+    string preferred_signature_algorithm = 3;
 }
 
 // The JWTSVIDResponse message conveys JWT-SVIDs.
@@ -334,7 +370,7 @@ message ValidateJWTSVIDResponse {
 
 The `FetchJWTSVID` RPC allows clients to request one or more short-lived JWT-SVIDs for a specific audience.
 
-The `JWTSVIDRequest` request message contains a mandatory `audience` field, which MUST contain the value to embed in the audience claim of the returned JWT-SVIDs. The `spiffe_id` field is optional, and is used to request a JWT-SVID for a specific SPIFFE ID. If unspecified, the server MUST return JWT-SVIDs for all identities authorized for the client.
+The `JWTSVIDRequest` request message contains a mandatory `audience` field, which MUST contain the value to embed in the audience claim of the returned JWT-SVIDs. The `spiffe_id` field is optional, and is used to request a JWT-SVID for a specific SPIFFE ID. If unspecified, the server MUST return JWT-SVIDs for all identities authorized for the client. The `preferred_signature_algorithm` field is optional, as described in [Signature Algorithm Preference](#47-signature-algorithm-preference).
 
 The `JWTSVIDResponse` response message consists of a mandatory `svids` field, which MUST contain one or more `JWTSVID` messages.
 
@@ -413,6 +449,9 @@ message WITSVIDRequest {
   // Optional. The requested SPIFFE ID for the WIT-SVID. If unset, all WIT-SVIDs
   // to which the workload is entitled are requested.
   string spiffe_id = 1;
+
+  // Optional. Preferred issuer signature algorithm.
+  string preferred_signature_algorithm = 2;
 }
 
 // The WITSVIDResponse message carries WIT-SVIDs.
@@ -469,7 +508,7 @@ message WITBundlesResponse {
 
 The `FetchWITSVID` RPC streams back WIT-SVIDs.
 
-The `WITSVIDRequest` request message has a single optional `spiffe_id` field, which is used to request a WIT-SVID for a specific SPIFFE ID. If unspecified, the server MUST return WIT-SVIDs for all identities authorized for the client.
+The `WITSVIDRequest` request message has an optional `spiffe_id` field, which is used to request a WIT-SVID for a specific SPIFFE ID. If unspecified, the server MUST return WIT-SVIDs for all identities authorized for the client. The `preferred_signature_algorithm` field is optional, as described in [Signature Algorithm Preference](#47-signature-algorithm-preference).
 
 The `WITSVIDResponse` response consists of a mandatory `svids` field, which MUST contain one or more `WITSVID` messages (one for each identity granted to the client).
 

@@ -59,8 +59,11 @@ service SpiffeWorkloadAPI {
 }
 
 // The X509SVIDRequest message conveys parameters for requesting an X.509-SVID.
-// There are currently no request parameters.
-message X509SVIDRequest {  }
+message X509SVIDRequest {
+    // Optional. Preferred issuer signature algorithm. See the
+    // "Signature Algorithm Preference" section of the specification.
+    string preferred_signature_algorithm = 1;
+}
 
 // The X509SVIDResponse message carries X.509-SVIDs and related information,
 // including a set of global CRLs and a list of bundles the workload may use
@@ -126,6 +129,10 @@ message JWTSVIDRequest {
     // Optional. The requested SPIFFE ID for the JWT-SVID. If unset, all
     // JWT-SVIDs to which the workload is entitled are requested.
     string spiffe_id = 2;
+
+    // Optional. Preferred issuer signature algorithm. See the
+    // "Signature Algorithm Preference" section of the specification.
+    string preferred_signature_algorithm = 3;
 }
 
 // The JWTSVIDResponse message conveys JWT-SVIDs.
@@ -188,6 +195,10 @@ message WITSVIDRequest {
     // Optional. The requested SPIFFE ID for the WIT-SVID. If unset, all WIT-SVIDs
     // to which the workload is entitled are requested.
     string spiffe_id = 1;
+
+    // Optional. Preferred issuer signature algorithm. See the
+    // "Signature Algorithm Preference" section of the specification.
+    string preferred_signature_algorithm = 2;
 }
 
 // The WITSVIDResponse message carries WIT-SVIDs.

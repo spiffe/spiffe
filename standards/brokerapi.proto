@@ -129,6 +129,10 @@ message KubernetesObjectReference {
 message SubscribeToX509SVIDRequest {
     // Required. The reference identifying the workload.
     WorkloadReference reference = 1;
+
+    // Optional. Preferred issuer signature algorithm. See the
+    // "Signature Algorithm Preference" section of the specification.
+    string preferred_signature_algorithm = 2;
 }
 
 // The SubscribeToX509SVIDResponse message carries X.509-SVIDs and related information,
@@ -201,6 +205,10 @@ message FetchJWTSVIDRequest {
     // Optional. The requested SPIFFE ID for the JWT-SVID. If unset, all
     // JWT-SVIDs to which the workload is entitled are requested.
     string spiffe_id = 3;
+
+    // Optional. Preferred issuer signature algorithm. See the
+    // "Signature Algorithm Preference" section of the specification.
+    string preferred_signature_algorithm = 4;
 }
 
 // The FetchJWTSVIDResponse message conveys JWT-SVIDs.
@@ -245,6 +253,10 @@ message SubscribeToWITSVIDRequest {
     // Optional. The requested SPIFFE ID for the WIT-SVID. If unset, all
     // WIT-SVIDs to which the workload is entitled are requested.
     string spiffe_id = 2;
+
+    // Optional. Preferred issuer signature algorithm. See the
+    // "Signature Algorithm Preference" section of the specification.
+    string preferred_signature_algorithm = 3;
 }
 
 // The SubscribeToWITSVIDResponse message carries WIT-SVIDs.
